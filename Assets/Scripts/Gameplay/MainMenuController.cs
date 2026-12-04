@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
 using Endowment.Network;
 
 /// <summary>
@@ -9,6 +11,7 @@ using Endowment.Network;
 /// - Guest: "My Aquarium" (BT_myAqua) and "Collection" (BtnCollection) are locked/disabled.
 ///          Only "Big Aquarium" (BT_bigAqua) is accessible.
 /// - Donor: All menu buttons are fully unlocked.
+/// Also handles the Logout / Switch Account flow back to the Login scene.
 /// </summary>
 public class MainMenuController : MonoBehaviour
 {
@@ -17,6 +20,10 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button buttonCollection;
     [SerializeField] private Button buttonBigAquarium;
     [SerializeField] private Button buttonExit;
+    [SerializeField] private Button buttonLogout;
+
+    [Header("Account Info")]
+    [SerializeField] private TextMeshProUGUI accountStatusText;
 
     [Header("Visual Feedback")]
     [Tooltip("CanvasGroup alpha applied to locked buttons")]
@@ -29,7 +36,28 @@ public class MainMenuController : MonoBehaviour
 
     private void Start()
     {
+        if (buttonLogout != null)
+        {
+            buttonLogout.onClick.RemoveListener(OnLogoutClicked);
+            buttonLogout.onClick.AddListener(OnLogoutClicked);
+        }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (buttonExit != null)
+        {
+            buttonExit.gameObject.SetActive(false);
+        }
+#endif
+
         ApplyAccessPermissions();
+    }
+
+    private void OnDestroy()
+    {
+        if (buttonLogout != null)
+        {
+            buttonLogout.onClick.RemoveListener(OnLogoutClicked);
+        }
     }
 
     private void OnEnable()
@@ -62,6 +90,18 @@ public class MainMenuController : MonoBehaviour
             GameObject go = GameObject.Find("Canvas/BtnMenu/BtnExit");
             if (go != null) buttonExit = go.GetComponent<Button>();
         }
+
+        if (buttonLogout == null)
+        {
+            GameObject go = GameObject.Find("Canvas/BtnLogout");
+            if (go != null) buttonLogout = go.GetComponent<Button>();
+        }
+
+        if (accountStatusText == null)
+        {
+            GameObject go = GameObject.Find("Canvas/AccountBadge/Text_Account");
+            if (go != null) accountStatusText = go.GetComponent<TextMeshProUGUI>();
+        }
     }
 
     public void ApplyAccessPermissions()
@@ -85,7 +125,49 @@ public class MainMenuController : MonoBehaviour
             buttonBigAquarium.interactable = true;
         }
 
+        if (accountStatusText != null)
+        {
+            if (isGuest)
+            {
+                accountStatusText.text = "Mode: Guest";
+            }
+            else
+            {
+                string displayName = BackendApiClient.Instance != null ? BackendApiClient.Instance.DonorDisplayName : "";
+                accountStatusText.text = string.IsNullOrEmpty(displayName) ? "Mode: Donor" : displayName;
+            }
+        }
+
+        if (buttonLogout != null)
+        {
+            TextMeshProUGUI logoutLabel = buttonLogout.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (logoutLabel != null)
+            {
+                logoutLabel.text = isGuest ? "Login / Ganti" : "Logout";
+            }
+        }
+
         Debug.Log($"[MainMenuController] Access permissions applied. IsGuest: {isGuest} (MyAqua: {!isGuest}, Collection: {!isGuest}, BigAqua: True)");
+    }
+
+    public void OnLogoutClicked()
+    {
+        SceneLoader loader = FindFirstObjectByType<SceneLoader>();
+        if (loader != null)
+        {
+            loader.LogoutToLogin();
+            return;
+        }
+
+        if (BackendApiClient.Instance != null)
+        {
+            BackendApiClient.Instance.ClearAuthSession();
+        }
+
+        PlayerDataRepository.ResetAllData();
+        PlayerPrefs.DeleteKey("endowment_last_login_input");
+        PlayerPrefs.Save();
+        SceneManager.LoadScene("Login");
     }
 
     private void SetButtonVisualState(Button button, bool isUnlocked)

@@ -53,20 +53,20 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4426525846773731451}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -475503678, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -92,55 +92,12 @@ MonoBehaviour:
   spawnTopPadding: 40
   bottomPadding: 40
   horizontalPadding: 50
-  animationFrames:
-  - {fileID: -475503678, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -695785097, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -910779913, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1173511966, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 187357072, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -956810139, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -881092676, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -78432796, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 2126550211, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1073883164, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 996031875, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1424552910, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1468237620, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -1314459553, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -2035195117, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -1130939864, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1908096641, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1632619760, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -1040446242, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1490997666, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1206839193, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -877566421, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -753416356, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -1550772773, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -368265543, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -2071597369, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -1033830693, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 830008708, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1460845898, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 370000943, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1919603773, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -170583817, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 490284983, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -1471729116, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -2083534819, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 731630637, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1349945592, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 192065220, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1272937004, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -1032338514, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -2072672090, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 2110876816, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 149664370, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1096617535, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 938138410, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 463873583, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: -321547953, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
-  - {fileID: 1941771342, guid: 0ac82854cd7c6429a91bd78b9ba6e094, type: 3}
+  pellet3DPrefab: {fileID: 6783403521054922911, guid: f71e4912ff2a862478e6571b1bb224a0, type: 3}
+  baseWorldDepthFromCamera: 103.3
+  pelletWorldScale: 9.5
+  referenceCameraOrthoSize: 81.42
+  tumbleSpeed: 55
+  animationFrames: []
   frameRate: 24
   targetImage: {fileID: 8838882780223474807}
   swayAmplitude: 18

@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -7,11 +8,13 @@ using Endowment.Network;
 
 /// <summary>
 /// Controls the Login scene UI flow.
-/// Supports logging in via Full Name OR NIK (externalId) with the backend game-api (:3000),
+/// Supports logging in via 16-digit NIK with the backend game-api (POST /api/v1/auth/nik),
 /// as well as instant Guest login (offline/sandbox play).
 /// </summary>
 public class LoginUIController : MonoBehaviour
 {
+    private static readonly Regex NikRegex = new Regex(@"^\d{16}$", RegexOptions.Compiled);
+
     [Header("UI Elements")]
     [SerializeField] private TMP_InputField inputFieldIdentifier;
     [SerializeField] private Button buttonLogin;
@@ -22,8 +25,9 @@ public class LoginUIController : MonoBehaviour
     [SerializeField] private string targetSceneName = "MainMenu";
 
     [Header("Strings")]
-    [SerializeField] private string emptyInputWarning = "Please enter your full name or NIK.";
-    [SerializeField] private string notFoundWarning = "Name or NIK not found in Endowment database.";
+    [SerializeField] private string emptyInputWarning = "Please enter your 16-digit NIK.";
+    [SerializeField] private string invalidNikWarning = "NIK must be 16 numeric digits.";
+    [SerializeField] private string notFoundWarning = "NIK not found in Endowment database.";
     [SerializeField] private string networkErrorWarning = "Server unreachable. You can continue as Guest.";
     [SerializeField] private string loggingInText = "Logging in...";
 
@@ -33,6 +37,7 @@ public class LoginUIController : MonoBehaviour
     private void Awake()
     {
         AutoWireElements();
+        NormalizeNikStrings();
     }
 
     private void Start()
@@ -59,11 +64,18 @@ public class LoginUIController : MonoBehaviour
 
         if (inputFieldIdentifier != null)
         {
-            // Pre-fill previously remembered login name if available
-            string rememberedName = PlayerPrefs.GetString("endowment_last_login_input", "");
-            if (!string.IsNullOrEmpty(rememberedName))
+            if (inputFieldIdentifier.placeholder is TextMeshProUGUI placeholderTmp &&
+                !string.IsNullOrEmpty(placeholderTmp.text) &&
+                placeholderTmp.text.IndexOf("name", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                inputFieldIdentifier.text = rememberedName;
+                placeholderTmp.text = "Input your 16-digit NIK...";
+            }
+
+            // Pre-fill previously remembered NIK if it is a valid 16-digit NIK
+            string rememberedNik = PlayerPrefs.GetString("endowment_last_login_input", "");
+            if (!string.IsNullOrEmpty(rememberedNik) && NikRegex.IsMatch(rememberedNik))
+            {
+                inputFieldIdentifier.text = rememberedNik;
             }
 
             inputFieldIdentifier.onSubmit.AddListener(val => OnLoginClicked());
@@ -74,6 +86,19 @@ public class LoginUIController : MonoBehaviour
                     textWarning.gameObject.SetActive(false);
                 }
             });
+        }
+    }
+
+    private void NormalizeNikStrings()
+    {
+        if (!string.IsNullOrEmpty(emptyInputWarning) && emptyInputWarning.IndexOf("name", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            emptyInputWarning = "Please enter your 16-digit NIK.";
+        }
+
+        if (!string.IsNullOrEmpty(notFoundWarning) && notFoundWarning.IndexOf("name", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            notFoundWarning = "NIK not found in Endowment database.";
         }
     }
 
@@ -105,42 +130,58 @@ public class LoginUIController : MonoBehaviour
 
     public void OnLoginClicked()
     {
-        string identifier = inputFieldIdentifier != null ? inputFieldIdentifier.text.Trim() : "";
+        string nik = inputFieldIdentifier != null ? inputFieldIdentifier.text.Trim() : "";
 
-        if (string.IsNullOrEmpty(identifier))
+        if (string.IsNullOrEmpty(nik))
         {
             ShowWarning(emptyInputWarning);
             return;
         }
 
+        if (!NikRegex.IsMatch(nik))
+        {
+            ShowWarning(invalidNikWarning);
+            return;
+        }
+
         SetLoadingState(true);
 
-        BackendApiClient.Instance.Login(identifier, (data, error) =>
+        BackendApiClient.Instance.Login(nik, (data, error) =>
         {
-            SetLoadingState(false);
-
             if (data != null && data.donor != null)
             {
-                // Save last input for convenience
-                PlayerPrefs.SetString("endowment_last_login_input", identifier);
+                // Save last NIK input for convenience
+                PlayerPrefs.SetString("endowment_last_login_input", nik);
                 PlayerPrefs.Save();
 
-                // Sync repository with returned aquarium fish data
+                PlayerDataRepository.ApplyLoginProfile(data.donor);
+
+                // Apply inline aquarium payload if provided, then sync full aquarium & inventory from server
                 if (data.aquarium != null)
                 {
                     PlayerDataRepository.ApplyLoginAquariumData(data.aquarium);
                 }
 
-                Debug.Log($"[LoginUI] Logged in successfully as {data.donor.displayName} ({data.donor.externalId})");
-                LoadNextScene();
+                Debug.Log($"[LoginUI] Logged in successfully as {data.donor.EffectiveName} ({data.donor.EffectiveId})");
+
+                PlayerDataRepository.SyncFromBackend(() =>
+                {
+                    if (this != null)
+                    {
+                        SetLoadingState(false);
+                        LoadNextScene();
+                    }
+                }, syncInventoryPoints: true);
             }
             else
             {
+                SetLoadingState(false);
+
                 if (error != null && error.code == "DONOR_NOT_FOUND")
                 {
                     ShowWarning(notFoundWarning);
                 }
-                else if (error != null && error.code == "NETWORK_ERROR")
+                else if (error != null && (error.code == "NETWORK_UNREACHABLE" || error.code == "NETWORK_ERROR"))
                 {
                     ShowWarning(networkErrorWarning);
                 }

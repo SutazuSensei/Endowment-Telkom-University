@@ -95,10 +95,26 @@ public class StoreUIController : MonoBehaviour
     private string currentCategory = "semua";
     private string currentTab = "semua";
     private string pendingPurchaseId;
+    private bool isPurchaseInFlight = false;
     private List<GameObject> spawnedCards = new List<GameObject>();
     private Coroutine feedbackCoroutine;
 
     // ───────────────────────────── Lifecycle ─────────────────────────────
+
+    private void OnEnable()
+    {
+        PlayerDataRepository.OnPointsUpdated += HandlePointsUpdated;
+    }
+
+    private void OnDisable()
+    {
+        PlayerDataRepository.OnPointsUpdated -= HandlePointsUpdated;
+    }
+
+    private void HandlePointsUpdated(int _)
+    {
+        UpdatePointsDisplay();
+    }
 
     private void Start()
     {
@@ -106,6 +122,14 @@ public class StoreUIController : MonoBehaviour
         HideConfirmation();
         HideFeedback();
         RefreshUI();
+
+        PlayerDataRepository.SyncFromBackend(() =>
+        {
+            if (this != null && isActiveAndEnabled)
+            {
+                RefreshUI();
+            }
+        });
     }
 
     private void OnDestroy()
@@ -333,38 +357,59 @@ public class StoreUIController : MonoBehaviour
 
     private void OnConfirmYes()
     {
+        if (isPurchaseInFlight) return;
+
         if (string.IsNullOrEmpty(pendingPurchaseId))
         {
             HideConfirmation();
             return;
         }
 
-        PurchaseResult result = PlayerDataRepository.PurchaseAccessory(pendingPurchaseId);
-        HideConfirmation();
+        string targetId = pendingPurchaseId;
+        isPurchaseInFlight = true;
+        if (btnConfirmYes != null) btnConfirmYes.interactable = false;
+        if (btnConfirmNo != null) btnConfirmNo.interactable = false;
 
-        switch (result)
+        PlayerDataRepository.PurchaseAccessoryAsync(targetId, (result, serverMessage) =>
         {
-            case PurchaseResult.Success:
-                if (AudioManager.Instance != null)
-                {
-                    AudioManager.Instance.PlayPurchaseSuccess();
-                }
-                ShowFeedback("Berhasil dibeli!");
-                RefreshUI();
-                break;
+            isPurchaseInFlight = false;
+            if (btnConfirmYes != null) btnConfirmYes.interactable = true;
+            if (btnConfirmNo != null) btnConfirmNo.interactable = true;
 
-            case PurchaseResult.InsufficientPoints:
-                ShowFeedback("Points tidak cukup!");
-                break;
+            if (this == null || !isActiveAndEnabled) return;
 
-            case PurchaseResult.AlreadyOwned:
-                ShowFeedback("Aksesoris ini sudah kamu miliki!");
-                break;
+            HideConfirmation();
 
-            case PurchaseResult.NotFound:
-                ShowFeedback("Aksesoris tidak ditemukan.");
-                break;
-        }
+            switch (result)
+            {
+                case PurchaseResult.Success:
+                    if (AudioManager.Instance != null)
+                    {
+                        AudioManager.Instance.PlayPurchaseSuccess();
+                    }
+                    ShowFeedback("Berhasil dibeli!");
+                    RefreshUI();
+                    break;
+
+                case PurchaseResult.InsufficientPoints:
+                    ShowFeedback("Points tidak cukup!");
+                    RefreshUI();
+                    break;
+
+                case PurchaseResult.AlreadyOwned:
+                    ShowFeedback("Aksesoris ini sudah kamu miliki!");
+                    RefreshUI();
+                    break;
+
+                case PurchaseResult.NotFound:
+                    ShowFeedback("Aksesoris tidak ditemukan.");
+                    break;
+
+                case PurchaseResult.ServerError:
+                    ShowFeedback(!string.IsNullOrEmpty(serverMessage) ? serverMessage : "Pembelian gagal di server.");
+                    break;
+            }
+        });
     }
 
     private void OnConfirmNo()

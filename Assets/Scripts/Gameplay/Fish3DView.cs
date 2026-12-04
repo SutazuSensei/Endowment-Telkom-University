@@ -42,6 +42,8 @@ public class Fish3DView : MonoBehaviour
 
     private GameObject hatInstance;
     private GameObject glassesInstance;
+    private GameObject activeHatSourcePrefab;
+    private GameObject activeGlassesSourcePrefab;
 
     private Camera cam3D;
     private Camera cam2D;
@@ -142,6 +144,7 @@ public class Fish3DView : MonoBehaviour
         fish3DPrefab = newPrefab;
         if (fish3DInstance != null)
         {
+            fish3DInstance.SetActive(false);
             Destroy(fish3DInstance);
             fish3DInstance = null;
         }
@@ -158,6 +161,7 @@ public class Fish3DView : MonoBehaviour
         ResolveSingleSourcePrefabs(out GameObject targetFishPrefab, out _, out _);
         if (targetFishPrefab != null && targetFishPrefab != currentSpawnedModelPrefab && fish3DInstance != null)
         {
+            fish3DInstance.SetActive(false);
             Destroy(fish3DInstance);
             fish3DInstance = null;
         }
@@ -259,25 +263,10 @@ public class Fish3DView : MonoBehaviour
         if (hatSocket == null && proceduralAnimator != null) hatSocket = proceduralAnimator.HatSocket;
         if (glassesSocket == null && proceduralAnimator != null) glassesSocket = proceduralAnimator.GlassesSocket;
 
-        if (hatSocket != null && targetHatPrefab != null)
-        {
-            hatInstance = Instantiate(targetHatPrefab, hatSocket, false);
-            hatInstance.name = "Acc3D_TopHat";
-            hatInstance.transform.localPosition = Vector3.zero;
-            hatInstance.transform.localRotation = Quaternion.identity;
-            hatInstance.transform.localScale = Vector3.one;
-            hatInstance.SetActive(false);
-        }
-
-        if (glassesSocket != null && targetGlassesPrefab != null)
-        {
-            glassesInstance = Instantiate(targetGlassesPrefab, glassesSocket, false);
-            glassesInstance.name = "Acc3D_Glasses";
-            glassesInstance.transform.localPosition = Vector3.zero;
-            glassesInstance.transform.localRotation = Quaternion.identity;
-            glassesInstance.transform.localScale = Vector3.one;
-            glassesInstance.SetActive(false);
-        }
+        hatInstance = null;
+        glassesInstance = null;
+        activeHatSourcePrefab = null;
+        activeGlassesSourcePrefab = null;
 
         tierVFX = fish3DInstance.GetComponent<FishTierVFX>();
         if (tierVFX == null)
@@ -301,30 +290,85 @@ public class Fish3DView : MonoBehaviour
             tierVFX.ApplyTier(currentTier, targetColor, GetCurrentVFXScale());
         }
 
-        // 2. Apply 3D Accessory (Top Hat or Glasses) attached to socket
+        // 2. Apply 3D Accessory (Hat or Glasses variant prefab) attached to socket
         bool showHat = false;
         bool showGlasses = false;
+        FishVisualConfig config = FishVisualConfig.Instance;
 
         if (!string.IsNullOrEmpty(currentAccessoryId))
         {
             string idLower = currentAccessoryId.ToLowerInvariant();
             if (idLower != "none")
             {
-                if (idLower.Contains("hat") || idLower.Contains("cap"))
+                if (idLower.Contains("hat") || idLower.Contains("cap") || idLower.Contains("unicorn"))
                 {
                     showHat = true;
-                    ApplyHatVariantStyle(idLower);
+                    bool isFallbackGeneric = true;
+                    GameObject desiredHat = (config != null)
+                        ? config.GetHatPrefabForAccessory(idLower, out isFallbackGeneric)
+                        : hat3DPrefab;
+
+                    SyncAccessorySlot(hatSocket, desiredHat, "Acc3D_Hat", ref hatInstance, ref activeHatSourcePrefab);
+                    if (isFallbackGeneric)
+                    {
+                        ApplyHatVariantStyle(idLower);
+                    }
                 }
                 else if (idLower.Contains("glass") || idLower.Contains("starfish"))
                 {
                     showGlasses = true;
-                    ApplyGlassesVariantStyle(idLower);
+                    bool isFallbackGeneric = true;
+                    GameObject desiredGlasses = (config != null)
+                        ? config.GetGlassesPrefabForAccessory(idLower, out isFallbackGeneric)
+                        : glasses3DPrefab;
+
+                    SyncAccessorySlot(glassesSocket, desiredGlasses, "Acc3D_Glasses", ref glassesInstance, ref activeGlassesSourcePrefab);
+                    if (isFallbackGeneric)
+                    {
+                        ApplyGlassesVariantStyle(idLower);
+                    }
                 }
             }
         }
 
         if (hatInstance != null) hatInstance.SetActive(showHat);
         if (glassesInstance != null) glassesInstance.SetActive(showGlasses);
+    }
+
+    private void SyncAccessorySlot(Transform socket, GameObject targetPrefab, string instanceName, ref GameObject instance, ref GameObject activeSourcePrefab)
+    {
+        if (socket == null || targetPrefab == null) return;
+
+        if (instance == null || activeSourcePrefab != targetPrefab)
+        {
+            if (instance != null)
+            {
+                instance.SetActive(false);
+                if (Application.isPlaying) Destroy(instance);
+                else DestroyImmediate(instance);
+            }
+
+            instance = Instantiate(targetPrefab, socket, false);
+            instance.name = instanceName;
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+            activeSourcePrefab = targetPrefab;
+
+            int targetLayer = (fish3DInstance != null) ? fish3DInstance.layer : LayerMask.NameToLayer("fish");
+            if (targetLayer < 0) targetLayer = 7;
+            SetLayerRecursively(instance.transform, targetLayer);
+        }
+    }
+
+    private static void SetLayerRecursively(Transform root, int layer)
+    {
+        if (root == null) return;
+        root.gameObject.layer = layer;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            SetLayerRecursively(root.GetChild(i), layer);
+        }
     }
 
     private void ApplyColorAndTierShader(Color targetColor)
@@ -438,6 +482,16 @@ public class Fish3DView : MonoBehaviour
         }
     }
 
+    private float GetPortraitScaleFactor()
+    {
+        float aspect = Screen.width / Mathf.Max(1f, (float)Screen.height);
+        if (aspect >= 0.98f) return 1f;
+
+        float t = Mathf.InverseLerp(0.42f, 0.98f, aspect);
+        bool isShowcase = (fishMovement == null);
+        return isShowcase ? Mathf.Lerp(0.58f, 0.92f, t) : Mathf.Lerp(0.52f, 0.92f, t);
+    }
+
     private float GetCurrentVFXScale()
     {
         float tierScale = GetTierScale(currentTier);
@@ -446,7 +500,7 @@ public class Fish3DView : MonoBehaviour
         {
             zoomRatio = referenceCameraOrthoSize / cam2D.orthographicSize;
         }
-        return GetVFXScaleFromFinal(tierScale * scaleMultiplier * zoomRatio);
+        return GetVFXScaleFromFinal(tierScale * scaleMultiplier * zoomRatio * GetPortraitScaleFactor());
     }
 
     private float GetVFXScaleFromFinal(float finalScale)
@@ -607,14 +661,14 @@ public class Fish3DView : MonoBehaviour
         Vector3 worldPos = cam3D.ScreenToWorldPoint(new Vector3(screenPoint.x, screenPoint.y, depth));
         fish3DInstance.transform.position = worldPos;
 
-        // 2. Compute Tier Scale * Zoom Scale
+        // 2. Compute Tier Scale * Zoom Scale * Portrait Factor
         float tierScale = GetTierScale(currentTier);
         float zoomRatio = 1f;
         if (cam2D != null && cam2D.orthographic && cam2D.orthographicSize > 1f)
         {
             zoomRatio = referenceCameraOrthoSize / cam2D.orthographicSize;
         }
-        float finalScale = tierScale * scaleMultiplier * zoomRatio;
+        float finalScale = tierScale * scaleMultiplier * zoomRatio * GetPortraitScaleFactor();
         modelTransform.localScale = new Vector3(finalScale, finalScale, finalScale);
 
         if (tierVFX != null)

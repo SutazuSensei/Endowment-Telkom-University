@@ -11,7 +11,8 @@ public enum PurchaseResult
     Success,
     InsufficientPoints,
     AlreadyOwned,
-    NotFound
+    NotFound,
+    ServerError
 }
 
 /// <summary>
@@ -22,17 +23,23 @@ public enum PurchaseResult
 /// </summary>
 public static class PlayerDataRepository
 {
+    public static event Action<int> OnPointsUpdated;
+    public static event Action OnInventoryUpdated;
+
     private const string SAVE_KEY = "player_save_data";
 
     private static bool initialized = false;
 
+    private static string activeDonorId = "";
     private static int points;
+    private static int pendingPointSyncCount = 0;
     private static FishData playerFish;
     private static List<AccessoryData> accessoryCatalog;
 
     private static void EnsureInitialized()
     {
         if (initialized) return;
+        initialized = true;
 
         BuildAccessoryCatalog();
 
@@ -46,8 +53,6 @@ public static class PlayerDataRepository
         };
 
         LoadSavedState();
-
-        initialized = true;
     }
 
     private static void BuildAccessoryCatalog()
@@ -71,6 +76,7 @@ public static class PlayerDataRepository
     {
         if (!PlayerPrefs.HasKey(SAVE_KEY))
         {
+            activeDonorId = "";
             points = OfflineDummyData.DEFAULT_STARTING_POINTS;
             return;
         }
@@ -82,7 +88,8 @@ public static class PlayerDataRepository
 
             if (save != null)
             {
-                points = Mathf.Max(save.points, OfflineDummyData.DEFAULT_STARTING_POINTS);
+                activeDonorId = save.donorId ?? "";
+                points = Mathf.Max(0, save.points);
                 playerFish.tier = !string.IsNullOrEmpty(save.tier) ? save.tier : OfflineDummyData.DEFAULT_PLAYER_TIER;
                 playerFish.colorVariant = !string.IsNullOrEmpty(save.colorVariant) ? save.colorVariant : OfflineDummyData.DEFAULT_PLAYER_COLOR;
                 playerFish.selectedAccessoryId = save.selectedAccessoryId;
@@ -94,15 +101,21 @@ public static class PlayerDataRepository
                         acc.isOwned = save.ownedAccessoryIds.Contains(acc.accessoryId);
                     }
                 }
+
+                SanitizeSelectedAccessoryIfUnowned(syncToServer: false);
             }
             else
             {
+                activeDonorId = "";
                 points = OfflineDummyData.DEFAULT_STARTING_POINTS;
+                playerFish.selectedAccessoryId = null;
             }
         }
         catch (Exception)
         {
+            activeDonorId = "";
             points = OfflineDummyData.DEFAULT_STARTING_POINTS;
+            playerFish.selectedAccessoryId = null;
         }
     }
 
@@ -110,6 +123,7 @@ public static class PlayerDataRepository
     {
         var save = new PlayerSaveData
         {
+            donorId = activeDonorId,
             points = points,
             tier = playerFish.tier,
             colorVariant = playerFish.colorVariant,
@@ -139,15 +153,61 @@ public static class PlayerDataRepository
     public static void AddPoints(int amount)
     {
         EnsureInitialized();
-        points += amount;
+        points = Mathf.Max(0, points + amount);
         Save();
+        OnPointsUpdated?.Invoke(points);
+
+        if (amount != 0 && BackendApiClient.Instance.HasBearerToken)
+        {
+            pendingPointSyncCount++;
+            BackendApiClient.Instance.AddInventoryPointsDelta(amount, (inv, err) =>
+            {
+                pendingPointSyncCount = Mathf.Max(0, pendingPointSyncCount - 1);
+                if (inv != null)
+                {
+                    if (pendingPointSyncCount == 0)
+                    {
+                        points = Mathf.Max(0, inv.points);
+                        Save();
+                        OnPointsUpdated?.Invoke(points);
+                    }
+                }
+                else if (err != null && err.code != "NETWORK_UNREACHABLE")
+                {
+                    Debug.LogWarning($"[PlayerDataRepository] Gagal simpan poin ke server ({err.code}): {err.message}");
+                }
+            });
+        }
     }
 
     public static void SetPoints(int amount)
     {
         EnsureInitialized();
-        points = amount;
+        points = Mathf.Max(0, amount);
         Save();
+        OnPointsUpdated?.Invoke(points);
+
+        if (BackendApiClient.Instance.HasBearerToken)
+        {
+            pendingPointSyncCount++;
+            BackendApiClient.Instance.SetInventoryPoints(points, (inv, err) =>
+            {
+                pendingPointSyncCount = Mathf.Max(0, pendingPointSyncCount - 1);
+                if (inv != null)
+                {
+                    if (pendingPointSyncCount == 0)
+                    {
+                        points = Mathf.Max(0, inv.points);
+                        Save();
+                        OnPointsUpdated?.Invoke(points);
+                    }
+                }
+                else if (err != null && err.code != "NETWORK_UNREACHABLE")
+                {
+                    Debug.LogWarning($"[PlayerDataRepository] Gagal set poin ke server ({err.code}): {err.message}");
+                }
+            });
+        }
     }
 
     public static FishData GetPlayerFish()
@@ -157,10 +217,42 @@ public static class PlayerDataRepository
     }
 
     /// <summary>
-    /// Synchronizes the local playerFish state from GET /api/v1/me/aquarium when online.
+    /// Applies donor identity and tier right after /api/v1/auth/nik succeeds.
+    /// Resets cached donor state if switching to a different donor NIK.
+    /// </summary>
+    public static void ApplyLoginProfile(DonorProfileDTO donor)
+    {
+        EnsureInitialized();
+        if (donor == null) return;
+
+        string incomingId = donor.EffectiveId ?? "";
+        if (!string.IsNullOrEmpty(incomingId) &&
+            !string.Equals(activeDonorId, incomingId, StringComparison.OrdinalIgnoreCase))
+        {
+            activeDonorId = incomingId;
+            points = 0;
+            playerFish.fishId = "";
+            playerFish.colorVariant = OfflineDummyData.DEFAULT_PLAYER_COLOR;
+            playerFish.selectedAccessoryId = null;
+            foreach (var acc in accessoryCatalog)
+            {
+                acc.isOwned = false;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(donor.tierCode))
+        {
+            playerFish.tier = BackendContractMapper.ToClientTier(donor.tierCode);
+        }
+
+        Save();
+    }
+
+    /// <summary>
+    /// Synchronizes local playerFish and inventory state from GET /api/v1/me/aquarium and GET /api/v1/me/inventory.
     /// Automatically falls back to local PlayerPrefs state when server is offline.
     /// </summary>
-    public static void SyncFromBackend(Action onSynced = null)
+    public static void SyncFromBackend(Action onSynced = null, bool syncInventoryPoints = false)
     {
         EnsureInitialized();
 
@@ -168,6 +260,40 @@ public static class PlayerDataRepository
         {
             onSynced?.Invoke();
             return;
+        }
+
+        string sessionDonorId = BackendApiClient.Instance.DonorExternalId;
+        bool donorChanged = !string.IsNullOrEmpty(sessionDonorId) &&
+                            !BackendApiClient.Instance.IsGuest &&
+                            !string.Equals(activeDonorId, sessionDonorId, StringComparison.OrdinalIgnoreCase);
+
+        if (donorChanged)
+        {
+            activeDonorId = sessionDonorId;
+            points = 0;
+            foreach (var acc in accessoryCatalog)
+            {
+                acc.isOwned = false;
+            }
+        }
+
+        bool shouldSyncPoints = syncInventoryPoints || donorChanged;
+        int pendingRequests = 2;
+        bool inventorySynced = false;
+
+        void CompleteOne()
+        {
+            pendingRequests--;
+            if (pendingRequests <= 0)
+            {
+                if (inventorySynced)
+                {
+                    SanitizeSelectedAccessoryIfUnowned(syncToServer: true);
+                }
+                Save();
+                OnInventoryUpdated?.Invoke();
+                onSynced?.Invoke();
+            }
         }
 
         BackendApiClient.Instance.GetPersonalAquarium((aquarium, error) =>
@@ -192,13 +318,52 @@ public static class PlayerDataRepository
 
                         playerFish.selectedAccessoryId = BackendContractMapper.ToClientAccessoryId(remoteFish.appearance.accessoryCode);
                     }
-
-                    Save();
                 }
             }
 
-            onSynced?.Invoke();
+            CompleteOne();
         });
+
+        BackendApiClient.Instance.GetMyInventory((inventory, error) =>
+        {
+            if (inventory != null)
+            {
+                inventorySynced = true;
+                if (pendingPointSyncCount == 0)
+                {
+                    points = Mathf.Max(0, inventory.points);
+                }
+
+                ApplyOwnedAccessoriesFromServer(inventory.ownedAccessories, replaceExisting: true);
+                OnPointsUpdated?.Invoke(points);
+            }
+
+            CompleteOne();
+        });
+    }
+
+    private static void ApplyOwnedAccessoriesFromServer(List<string> rawIds, bool replaceExisting)
+    {
+        if (rawIds == null) return;
+
+        if (replaceExisting)
+        {
+            foreach (var acc in accessoryCatalog)
+            {
+                acc.isOwned = false;
+            }
+        }
+
+        foreach (string rawId in rawIds)
+        {
+            if (string.IsNullOrEmpty(rawId)) continue;
+            string normalizedId = BackendContractMapper.ToClientAccessoryId(rawId);
+            AccessoryData match = FindAccessoryInternal(normalizedId) ?? FindAccessoryInternal(rawId);
+            if (match != null)
+            {
+                match.isOwned = true;
+            }
+        }
     }
 
     /// <summary>
@@ -241,19 +406,83 @@ public static class PlayerDataRepository
         BackendApiClient.Instance.UpdateFishAppearance(
             playerFish.fishId,
             playerFish.colorVariant,
-            playerFish.selectedAccessoryId);
+            playerFish.selectedAccessoryId,
+            (updatedFish, err) =>
+            {
+                if (err != null && err.code != "NETWORK_UNREACHABLE")
+                {
+                    Debug.LogWarning($"[PlayerDataRepository] Gagal simpan warna ke server ({err.code}): {err.message}");
+                }
+            });
+    }
+
+    public static bool IsAccessoryOwned(string accessoryId)
+    {
+        EnsureInitialized();
+        if (string.IsNullOrEmpty(accessoryId)) return true;
+
+        string trimmed = accessoryId.Trim();
+        if (string.Equals(trimmed, "none", StringComparison.OrdinalIgnoreCase)) return true;
+
+        string normalizedId = BackendContractMapper.ToClientAccessoryId(trimmed);
+        AccessoryData acc = FindAccessory(normalizedId) ?? FindAccessory(trimmed);
+        return acc != null && acc.isOwned;
+    }
+
+    private static void SanitizeSelectedAccessoryIfUnowned(bool syncToServer)
+    {
+        if (playerFish == null || string.IsNullOrEmpty(playerFish.selectedAccessoryId)) return;
+        if (string.Equals(playerFish.selectedAccessoryId, "none", StringComparison.OrdinalIgnoreCase))
+        {
+            playerFish.selectedAccessoryId = null;
+            return;
+        }
+
+        string normalizedId = BackendContractMapper.ToClientAccessoryId(playerFish.selectedAccessoryId);
+        AccessoryData acc = FindAccessoryInternal(normalizedId) ?? FindAccessoryInternal(playerFish.selectedAccessoryId);
+        if (acc == null || !acc.isOwned)
+        {
+            playerFish.selectedAccessoryId = null;
+            if (syncToServer && BackendApiClient.Instance.HasBearerToken && !string.IsNullOrEmpty(playerFish.fishId))
+            {
+                BackendApiClient.Instance.UpdateFishAppearance(
+                    playerFish.fishId,
+                    playerFish.colorVariant,
+                    null,
+                    null);
+            }
+        }
     }
 
     public static void SaveSelectedAccessory(string accessoryId)
     {
         EnsureInitialized();
-        playerFish.selectedAccessoryId = accessoryId;
+
+        if (!IsAccessoryOwned(accessoryId))
+        {
+            Debug.LogWarning($"[PlayerDataRepository] Aksesoris '{accessoryId}' belum dibeli di Store dan tidak bisa dipakai.");
+            return;
+        }
+
+        string cleanId = (!string.IsNullOrEmpty(accessoryId) && !string.Equals(accessoryId.Trim(), "none", StringComparison.OrdinalIgnoreCase))
+            ? accessoryId.Trim()
+            : null;
+
+        playerFish.selectedAccessoryId = cleanId;
         Save();
+        OnInventoryUpdated?.Invoke();
 
         BackendApiClient.Instance.UpdateFishAppearance(
             playerFish.fishId,
             playerFish.colorVariant,
-            playerFish.selectedAccessoryId);
+            playerFish.selectedAccessoryId,
+            (updatedFish, err) =>
+            {
+                if (err != null && err.code != "NETWORK_UNREACHABLE")
+                {
+                    Debug.LogWarning($"[PlayerDataRepository] Gagal simpan aksesoris ke server ({err.code}): {err.message}");
+                }
+            });
     }
 
     public static void SimulateDonation(string tier, Action onComplete = null)
@@ -297,7 +526,12 @@ public static class PlayerDataRepository
     public static AccessoryData FindAccessory(string accessoryId)
     {
         EnsureInitialized();
-        if (string.IsNullOrEmpty(accessoryId)) return null;
+        return FindAccessoryInternal(accessoryId);
+    }
+
+    private static AccessoryData FindAccessoryInternal(string accessoryId)
+    {
+        if (string.IsNullOrEmpty(accessoryId) || accessoryCatalog == null) return null;
         foreach (var acc in accessoryCatalog)
         {
             if (string.Equals(acc.accessoryId, accessoryId, StringComparison.OrdinalIgnoreCase))
@@ -320,8 +554,85 @@ public static class PlayerDataRepository
         points -= acc.price;
         acc.isOwned = true;
         Save();
+        OnPointsUpdated?.Invoke(points);
+        OnInventoryUpdated?.Invoke();
 
         return PurchaseResult.Success;
+    }
+
+    /// <summary>
+    /// Purchases an accessory via POST /api/v1/me/inventory/purchase when online & authenticated,
+    /// falling back to local offline purchase when server is unreachable or in Guest mode.
+    /// </summary>
+    public static void PurchaseAccessoryAsync(string accessoryId, Action<PurchaseResult, string> onComplete)
+    {
+        EnsureInitialized();
+
+        AccessoryData acc = FindAccessory(accessoryId);
+        if (acc == null)
+        {
+            onComplete?.Invoke(PurchaseResult.NotFound, "Aksesoris tidak ditemukan.");
+            return;
+        }
+        if (acc.isOwned)
+        {
+            onComplete?.Invoke(PurchaseResult.AlreadyOwned, "Aksesoris ini sudah kamu miliki!");
+            return;
+        }
+        if (points < acc.price)
+        {
+            onComplete?.Invoke(PurchaseResult.InsufficientPoints, "Points tidak cukup!");
+            return;
+        }
+
+        if (!BackendApiClient.Instance.HasBearerToken)
+        {
+            PurchaseResult offlineRes = PurchaseAccessory(accessoryId);
+            onComplete?.Invoke(offlineRes, null);
+            return;
+        }
+
+        BackendApiClient.Instance.PurchaseInventoryAccessory(acc.accessoryId, acc.price, (inv, err, statusCode) =>
+        {
+            if (inv != null)
+            {
+                points = Mathf.Max(0, inv.points);
+                ApplyOwnedAccessoriesFromServer(inv.ownedAccessories, replaceExisting: true);
+                acc.isOwned = true;
+                Save();
+                OnPointsUpdated?.Invoke(points);
+                OnInventoryUpdated?.Invoke();
+                onComplete?.Invoke(PurchaseResult.Success, null);
+                return;
+            }
+
+            if (err != null && err.code == "NETWORK_UNREACHABLE")
+            {
+                PurchaseResult fallbackRes = PurchaseAccessory(accessoryId);
+                onComplete?.Invoke(fallbackRes, null);
+                return;
+            }
+
+            if (err != null && err.code == "INSUFFICIENT_POINTS")
+            {
+                SyncFromBackend(() => onComplete?.Invoke(PurchaseResult.InsufficientPoints, err.message));
+                return;
+            }
+
+            if (err != null && err.code == "ACCESSORY_ALREADY_OWNED")
+            {
+                acc.isOwned = true;
+                Save();
+                onComplete?.Invoke(PurchaseResult.AlreadyOwned, err.message);
+                return;
+            }
+
+            string errMsg = err != null && !string.IsNullOrEmpty(err.message)
+                ? err.message
+                : "Pembelian gagal di server.";
+            Debug.LogWarning($"[PlayerDataRepository] Purchase gagal ({err?.code}): {errMsg}");
+            onComplete?.Invoke(PurchaseResult.ServerError, errMsg);
+        });
     }
 
     public static void ResetAllData()
@@ -330,5 +641,6 @@ public static class PlayerDataRepository
         PlayerPrefs.Save();
         initialized = false;
         EnsureInitialized();
+        OnInventoryUpdated?.Invoke();
     }
 }

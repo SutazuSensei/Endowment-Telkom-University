@@ -40,11 +40,88 @@ public class FishVisualConfig : ScriptableObject
     [Tooltip("Prefab model ikan 3D Tier 4 (Legendary).")]
     public GameObject tier4FishPrefab;
 
-    [Tooltip("Prefab aksesoris 3D Topi yang dipasang pada HatSocket ikan.")]
+    [Tooltip("Prefab aksesoris 3D Topi default/fallback yang dipasang pada HatSocket ikan.")]
     public GameObject hat3DPrefab;
 
-    [Tooltip("Prefab aksesoris 3D Kacamata yang dipasang pada GlassesSocket ikan.")]
+    [Tooltip("Prefab aksesoris 3D Kacamata default/fallback yang dipasang pada GlassesSocket ikan.")]
     public GameObject glasses3DPrefab;
+
+    [Header("3D Accessory Variant Prefabs")]
+    public GameObject bigTopHatPrefab;
+    public GameObject cowboyHatPrefab;
+    public GameObject sailorHatPrefab;
+    public GameObject unicornHatPrefab;
+    public GameObject fancyGlassesPrefab;
+    public GameObject evilGlassesPrefab;
+    public GameObject starfishGlassesPrefab;
+
+    [Header("WebGL-Safe Tier VFX Materials")]
+    public Material vfxSparkleMaterial;
+    public Material vfxBubbleMaterial;
+    public Material vfxTrailMaterial;
+    public Material vfxAuraMaterial;
+
+    /// <summary>
+    /// Resolves the specific 3D Hat prefab for a given accessory ID, falling back to hat3DPrefab when needed.
+    /// </summary>
+    public GameObject GetHatPrefabForAccessory(string accessoryId, out bool isFallbackGeneric)
+    {
+        isFallbackGeneric = false;
+        if (!string.IsNullOrEmpty(accessoryId))
+        {
+            string lower = accessoryId.ToLowerInvariant();
+            if (lower.Contains("cowboy") || lower == "telu_cap")
+            {
+                if (cowboyHatPrefab != null) return cowboyHatPrefab;
+            }
+            else if (lower.Contains("sailor"))
+            {
+                if (sailorHatPrefab != null) return sailorHatPrefab;
+            }
+            else if (lower.Contains("unicorn"))
+            {
+                if (unicornHatPrefab != null) return unicornHatPrefab;
+            }
+            else if (lower.Contains("bigtop") || lower == "graduation_hat")
+            {
+                if (bigTopHatPrefab != null) return bigTopHatPrefab;
+            }
+            else if (lower.Contains("top"))
+            {
+                if (bigTopHatPrefab != null) return bigTopHatPrefab;
+            }
+        }
+
+        isFallbackGeneric = true;
+        return hat3DPrefab != null ? hat3DPrefab : bigTopHatPrefab;
+    }
+
+    /// <summary>
+    /// Resolves the specific 3D Glasses prefab for a given accessory ID, falling back to glasses3DPrefab when needed.
+    /// </summary>
+    public GameObject GetGlassesPrefabForAccessory(string accessoryId, out bool isFallbackGeneric)
+    {
+        isFallbackGeneric = false;
+        if (!string.IsNullOrEmpty(accessoryId))
+        {
+            string lower = accessoryId.ToLowerInvariant();
+            if (lower.Contains("redsand") || lower.Contains("evil"))
+            {
+                if (evilGlassesPrefab != null) return evilGlassesPrefab;
+            }
+            else if (lower.Contains("starfish"))
+            {
+                if (starfishGlassesPrefab != null) return starfishGlassesPrefab;
+            }
+            else if (lower.Contains("fancy"))
+            {
+                if (fancyGlassesPrefab != null) return fancyGlassesPrefab;
+            }
+        }
+
+        isFallbackGeneric = true;
+        return glasses3DPrefab != null ? glasses3DPrefab : fancyGlassesPrefab;
+    }
 
     [Header("Tier Scale Multipliers (Calibrated per Prefab Native Size)")]
     [Tooltip("Tier 1 Common (Nemo - native bounds length ~125u).")]

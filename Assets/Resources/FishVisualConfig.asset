@@ -19,6 +19,17 @@ MonoBehaviour:
   tier4FishPrefab: {fileID: 3744756293458421577, guid: 6542f47de6dbf6e42b761b38d4174317, type: 3}
   hat3DPrefab: {fileID: 7989058012893620458, guid: 1e73f4ad7b58a674c8aed478635d6cf7, type: 3}
   glasses3DPrefab: {fileID: 2921017454928392409, guid: 83b60fd9f9b71754eb60edfce6d3af54, type: 3}
+  bigTopHatPrefab: {fileID: 3345344147714896910, guid: b750ff1c1f001d5408442da94871f682, type: 3}
+  cowboyHatPrefab: {fileID: 2192060882338778896, guid: 917abe1eb60492e4e80dfab1726a554b, type: 3}
+  sailorHatPrefab: {fileID: 8828235197537536447, guid: 0d204deac26c3db46b824615884a4417, type: 3}
+  unicornHatPrefab: {fileID: 4673800074314739435, guid: fe02127223be1c946843b73267184dc2, type: 3}
+  fancyGlassesPrefab: {fileID: 1691148978386207085, guid: 1791e8e24d2bd3b4cbe703d2b303d65d, type: 3}
+  evilGlassesPrefab: {fileID: 1127225894688314480, guid: 87e8f3581438e3649888aa21b4be22ac, type: 3}
+  starfishGlassesPrefab: {fileID: 1957697316345239124, guid: 460dfb0bed333ee458b18b9ee815026b, type: 3}
+  vfxSparkleMaterial: {fileID: 2100000, guid: 03693b6051a574140a2ce906834a3a5c, type: 2}
+  vfxBubbleMaterial: {fileID: 2100000, guid: 452ae90cac84b224b92e422be6e1f0c2, type: 2}
+  vfxTrailMaterial: {fileID: 2100000, guid: b06c972ead97b2b489863cf93bbf37e7, type: 2}
+  vfxAuraMaterial: {fileID: 2100000, guid: 9fc1ac7a1fab79a4688838a79b3e4d2d, type: 2}
   commonScale: 0.6
   rareScale: 0.9
   epicScale: 0.92

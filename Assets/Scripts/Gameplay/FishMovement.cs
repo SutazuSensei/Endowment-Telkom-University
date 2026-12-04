@@ -410,13 +410,21 @@ public class FishMovement : MonoBehaviour
 
     // ───────────────────────────── Food Tracking & Mouth Position ─────────────────────────────
 
+    private float GetResponsiveScaleRatio()
+    {
+        float aspect = Screen.width / Mathf.Max(1f, (float)Screen.height);
+        if (aspect >= 0.98f) return 1f;
+        float t = Mathf.InverseLerp(0.42f, 0.98f, aspect);
+        return Mathf.Lerp(0.56f, 0.94f, t);
+    }
+
     /// <summary>
     /// Returns the world/anchored position of the fish's mouth, accounting for facing direction.
     /// </summary>
     private Vector2 GetMouthPosition()
     {
         float heading = (GetComponent<Fish3DView>() != null) ? currentHeadingX : targetFacing;
-        return basePosition + new Vector2(mouthOffset.x * heading, mouthOffset.y);
+        return basePosition + new Vector2(mouthOffset.x * GetResponsiveScaleRatio() * heading, mouthOffset.y);
     }
 
     private void UpdateFoodTargetTracking()
@@ -463,8 +471,9 @@ public class FishMovement : MonoBehaviour
         {
             float mouthDistance = (GetMouthPosition() - targetFood.AnchoredPosition).magnitude;
             float centerDistance = (basePosition - targetFood.AnchoredPosition).magnitude;
+            float reachOffset = mouthOffset.x * GetResponsiveScaleRatio();
 
-            if (mouthDistance <= foodArrivalThreshold || centerDistance <= (mouthOffset.x * 0.8f))
+            if (mouthDistance <= foodArrivalThreshold || centerDistance <= (reachOffset * 0.8f))
             {
                 currentSpeed = 0f;
                 ApplyPosition(basePosition);
@@ -756,10 +765,11 @@ public class FishMovement : MonoBehaviour
 
         Rect area = swimArea.rect;
 
-        float halfW = fishRect.sizeDelta.x * 0.5f;
-        float halfH = fishRect.sizeDelta.y * 0.5f;
-        float padX = halfW + boundaryPadding;
-        float padY = halfH + boundaryPadding;
+        float ratio = GetResponsiveScaleRatio();
+        float halfW = fishRect.sizeDelta.x * 0.5f * ratio;
+        float halfH = fishRect.sizeDelta.y * 0.5f * ratio;
+        float padX = halfW + boundaryPadding * ratio;
+        float padY = halfH + boundaryPadding * ratio;
 
         return new Rect(
             area.xMin + padX,

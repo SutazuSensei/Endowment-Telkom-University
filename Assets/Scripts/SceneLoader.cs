@@ -24,6 +24,20 @@ public class SceneLoader : MonoBehaviour
         SceneManager.LoadScene(targetScene);
     }
 
+    public void LogoutToLogin()
+    {
+        if (BackendApiClient.Instance != null)
+        {
+            BackendApiClient.Instance.ClearAuthSession();
+        }
+
+        PlayerDataRepository.ResetAllData();
+        PlayerPrefs.DeleteKey("endowment_last_login_input");
+        PlayerPrefs.Save();
+
+        SceneManager.LoadScene("Login");
+    }
+
     public void QuitGame()
     {
         Debug.Log("Quit Game triggered!");

@@ -35,6 +35,24 @@ public class PointsHandler : MonoBehaviour
         UpdateUI();
     }
 
+    private void OnEnable()
+    {
+        PlayerDataRepository.OnPointsUpdated += HandlePointsUpdated;
+        current = PlayerDataRepository.GetPoints();
+        UpdateUI();
+    }
+
+    private void OnDisable()
+    {
+        PlayerDataRepository.OnPointsUpdated -= HandlePointsUpdated;
+    }
+
+    private void HandlePointsUpdated(int updatedPoints)
+    {
+        current = updatedPoints;
+        UpdateUI();
+    }
+
     // add points
     public void AddPoints(int amount)
     {

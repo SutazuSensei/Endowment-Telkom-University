@@ -21,6 +21,7 @@ namespace Endowment.Network
         private const string PREF_ACTIVE_FISH_ID = "endowment_active_fish_id";
         private const string PREF_DONOR_EXTERNAL_ID = "endowment_donor_external_id";
         private const string PREF_DONOR_DISPLAY_NAME = "endowment_donor_display_name";
+        private const string PREF_AUTH_BASE_URL = "endowment_auth_base_url";
 
         private static BackendApiClient instance;
 
@@ -43,8 +44,8 @@ namespace Endowment.Network
         }
 
         [Header("Server Endpoints")]
-        [Tooltip("Base URL of the Fastify Game API (default: http://localhost:3000)")]
-        [SerializeField] private string gameApiBaseUrl = "http://localhost:3000";
+        [Tooltip("Base URL of the Fastify Game API (default: https://endowment.itzcaesar.space)")]
+        [SerializeField] private string gameApiBaseUrl = "https://endowment.itzcaesar.space";
 
         [Tooltip("Base URL of the Mock Endowment API for testing scenarios (default: http://localhost:4000)")]
         [SerializeField] private string mockApiBaseUrl = "http://localhost:4000";
@@ -60,7 +61,7 @@ namespace Endowment.Network
         [SerializeField] private string devDonorDisplayName = "Pandu (Tel-U)";
 
         [Tooltip("Request timeout in seconds before falling back to offline mode.")]
-        [SerializeField] private int requestTimeoutSeconds = 3;
+        [SerializeField] private int requestTimeoutSeconds = 10;
 
         private string runtimeBearerToken;
         private string cachedActiveFishId;
@@ -134,6 +135,14 @@ namespace Endowment.Network
 
         private void InitializeAuthFromEnvironment()
         {
+            string savedAuthUrl = PlayerPrefs.GetString(PREF_AUTH_BASE_URL, "");
+            if (PlayerPrefs.HasKey(PREF_BEARER_TOKEN) &&
+                !string.Equals(savedAuthUrl, GameApiBaseUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                // Clear stale token issued for a different backend host (e.g., old localhost:3000)
+                ClearAuthSession();
+            }
+
             string urlToken = ExtractQueryParameter(Application.absoluteURL, "token");
             if (!string.IsNullOrEmpty(urlToken))
             {
@@ -149,6 +158,7 @@ namespace Endowment.Network
             {
                 runtimeBearerToken = devBearerToken.Trim();
                 PlayerPrefs.SetString(PREF_BEARER_TOKEN, runtimeBearerToken);
+                PlayerPrefs.SetString(PREF_AUTH_BASE_URL, GameApiBaseUrl);
                 PlayerPrefs.Save();
             }
 
@@ -185,6 +195,7 @@ namespace Endowment.Network
             runtimeBearerToken = (token ?? "").Trim();
             devBearerToken = runtimeBearerToken;
             PlayerPrefs.SetString(PREF_BEARER_TOKEN, runtimeBearerToken);
+            PlayerPrefs.SetString(PREF_AUTH_BASE_URL, GameApiBaseUrl);
             PlayerPrefs.Save();
         }
 
@@ -205,6 +216,7 @@ namespace Endowment.Network
             devDonorDisplayName = OfflineDummyData.DEFAULT_PLAYER_NAME;
             cachedActiveFishId = "";
             PlayerPrefs.DeleteKey(PREF_BEARER_TOKEN);
+            PlayerPrefs.DeleteKey(PREF_AUTH_BASE_URL);
             PlayerPrefs.DeleteKey(PREF_DONOR_EXTERNAL_ID);
             PlayerPrefs.DeleteKey(PREF_DONOR_DISPLAY_NAME);
             PlayerPrefs.DeleteKey(PREF_ACTIVE_FISH_ID);
@@ -215,10 +227,12 @@ namespace Endowment.Network
         // Public API Methods
         // ─────────────────────────────────────────────────────────────────────
 
-        public void Login(string identifier, Action<LoginDataDTO, ApiErrorDTO> onComplete)
+        public void Login(string nik, Action<LoginDataDTO, ApiErrorDTO> onComplete)
         {
-            string url = $"{GameApiBaseUrl}/api/v1/auth/login";
-            string jsonBody = JsonUtility.ToJson(new LoginRequestDTO { identifier = identifier });
+            isServerReachable = true;
+            string cleanNik = (nik ?? "").Trim();
+            string url = $"{GameApiBaseUrl}/api/v1/auth/nik";
+            string jsonBody = JsonUtility.ToJson(new NikLoginRequestDTO { nik = cleanNik });
 
             StartCoroutine(SendJsonRequest(url, "POST", jsonBody, false, (status, body, netErr) =>
             {
@@ -236,7 +250,7 @@ namespace Endowment.Network
                         SetBearerToken(env.data.accessToken);
                         if (env.data.donor != null)
                         {
-                            SetDonorIdentity(env.data.donor.externalId, env.data.donor.displayName);
+                            SetDonorIdentity(env.data.donor.EffectiveId, env.data.donor.EffectiveName);
                         }
                         if (env.data.aquarium != null && env.data.aquarium.fish != null && env.data.aquarium.fish.Count > 0)
                         {
@@ -354,6 +368,136 @@ namespace Endowment.Network
                 }
 
                 onComplete?.Invoke(null, ParseApiError(body, status));
+            }));
+        }
+
+        public void GetMyInventory(Action<InventoryDataDTO, ApiErrorDTO> onComplete)
+        {
+            string url = $"{GameApiBaseUrl}/api/v1/me/inventory";
+
+            StartCoroutine(SendJsonRequest(url, "GET", null, true, (status, body, netErr) =>
+            {
+                if (netErr)
+                {
+                    onComplete?.Invoke(null, CreateNetworkError());
+                    return;
+                }
+
+                if (status >= 200 && status < 300)
+                {
+                    var env = SafeFromJson<InventoryEnvelopeDTO>(body);
+                    if (env != null && env.data != null)
+                    {
+                        onComplete?.Invoke(env.data, null);
+                        return;
+                    }
+                }
+
+                onComplete?.Invoke(null, ParseApiError(body, status));
+            }));
+        }
+
+        public void AddInventoryPointsDelta(int delta, Action<InventoryDataDTO, ApiErrorDTO> onComplete = null)
+        {
+            if (!HasBearerToken || !isServerReachable)
+            {
+                onComplete?.Invoke(null, CreateNetworkError());
+                return;
+            }
+
+            string url = $"{GameApiBaseUrl}/api/v1/me/inventory";
+            string jsonBody = JsonUtility.ToJson(new InventoryPatchPointsDeltaRequestDTO { pointsDelta = delta });
+
+            StartCoroutine(SendJsonRequest(url, "PATCH", jsonBody, true, (status, body, netErr) =>
+            {
+                if (netErr)
+                {
+                    onComplete?.Invoke(null, CreateNetworkError());
+                    return;
+                }
+
+                if (status >= 200 && status < 300)
+                {
+                    var env = SafeFromJson<InventoryEnvelopeDTO>(body);
+                    if (env != null && env.data != null)
+                    {
+                        onComplete?.Invoke(env.data, null);
+                        return;
+                    }
+                }
+
+                onComplete?.Invoke(null, ParseApiError(body, status));
+            }));
+        }
+
+        public void SetInventoryPoints(int absolutePoints, Action<InventoryDataDTO, ApiErrorDTO> onComplete = null)
+        {
+            if (!HasBearerToken || !isServerReachable)
+            {
+                onComplete?.Invoke(null, CreateNetworkError());
+                return;
+            }
+
+            string url = $"{GameApiBaseUrl}/api/v1/me/inventory";
+            string jsonBody = JsonUtility.ToJson(new InventoryPatchPointsRequestDTO { points = Mathf.Max(0, absolutePoints) });
+
+            StartCoroutine(SendJsonRequest(url, "PATCH", jsonBody, true, (status, body, netErr) =>
+            {
+                if (netErr)
+                {
+                    onComplete?.Invoke(null, CreateNetworkError());
+                    return;
+                }
+
+                if (status >= 200 && status < 300)
+                {
+                    var env = SafeFromJson<InventoryEnvelopeDTO>(body);
+                    if (env != null && env.data != null)
+                    {
+                        onComplete?.Invoke(env.data, null);
+                        return;
+                    }
+                }
+
+                onComplete?.Invoke(null, ParseApiError(body, status));
+            }));
+        }
+
+        public void PurchaseInventoryAccessory(string accessoryCode, int cost, Action<InventoryDataDTO, ApiErrorDTO, long> onComplete)
+        {
+            if (!HasBearerToken || !isServerReachable)
+            {
+                onComplete?.Invoke(null, CreateNetworkError(), 0);
+                return;
+            }
+
+            string url = $"{GameApiBaseUrl}/api/v1/me/inventory/purchase";
+            var req = new InventoryPurchaseRequestDTO
+            {
+                accessoryCode = BackendContractMapper.ToBackendAccessoryCode(accessoryCode),
+                cost = Mathf.Max(0, cost)
+            };
+            string jsonBody = JsonUtility.ToJson(req);
+
+            StartCoroutine(SendJsonRequest(url, "POST", jsonBody, true, (status, body, netErr) =>
+            {
+                if (netErr)
+                {
+                    onComplete?.Invoke(null, CreateNetworkError(), 0);
+                    return;
+                }
+
+                if (status >= 200 && status < 300)
+                {
+                    var env = SafeFromJson<InventoryEnvelopeDTO>(body);
+                    if (env != null && env.data != null)
+                    {
+                        onComplete?.Invoke(env.data, null, status);
+                        return;
+                    }
+                }
+
+                onComplete?.Invoke(null, ParseApiError(body, status), status);
             }));
         }
 
@@ -609,6 +753,10 @@ namespace Endowment.Network
                 {
                     isServerReachable = true;
                     hasLoggedOfflineNotice = false;
+                    if (requireAuth && req.responseCode == 401)
+                    {
+                        Debug.LogWarning("[BackendApiClient] Bearer token tidak valid atau kedaluwarsa (HTTP 401). Silakan login ulang dengan NIK.");
+                    }
                 }
 
                 string responseText = req.downloadHandler != null ? req.downloadHandler.text : "";

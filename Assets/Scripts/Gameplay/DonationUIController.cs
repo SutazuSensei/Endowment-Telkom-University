@@ -3,11 +3,9 @@ using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// Controls the LoFi Donation Panel in the Aquarium scene.
-/// This panel is only for simulation testing. It replaces the player's fish
-/// with a fish of the selected tier to verify visual mapping and behavior.
-/// 
-/// Future (Backend): This UI will be removed or replaced by a redirect to the official payment gateway.
+/// Controls the Donation Tier Preview Panel in the Aquarium scene.
+/// Allows previewing fish tier appearances (Common, Rare, Epic, Legendary)
+/// during demo/testing sessions.
 /// </summary>
 public class DonationUIController : MonoBehaviour
 {
@@ -114,16 +112,16 @@ public class DonationUIController : MonoBehaviour
         switch (currentTier)
         {
             case "Common":
-                amountString = "Rp 500.000";
+                amountString = "Rp 50.000 - 500.000";
                 break;
             case "Rare":
-                amountString = "Rp 5.000.000";
+                amountString = "Rp 500.001 - 5.000.000";
                 break;
             case "Epic":
-                amountString = "Rp 25.000.000";
+                amountString = "Rp 5.000.001 - 25.000.000";
                 break;
             case "Legendary":
-                amountString = "Rp 25.000.000";
+                amountString = "> Rp 25.000.000";
                 break;
             default:
                 amountString = "Rp 0";

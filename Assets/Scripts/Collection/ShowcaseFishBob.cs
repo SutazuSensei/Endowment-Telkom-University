@@ -14,15 +14,33 @@ public class ShowcaseFishBob : MonoBehaviour
 
     private RectTransform rect;
     private Vector2 startPosition;
+    private bool initialized;
 
     private void Awake()
     {
         rect = GetComponent<RectTransform>();
+        if (rect != null && !initialized)
+        {
+            startPosition = rect.anchoredPosition;
+            initialized = true;
+        }
     }
 
     private void Start()
     {
-        startPosition = rect.anchoredPosition;
+        if (rect != null && !initialized)
+        {
+            startPosition = rect.anchoredPosition;
+            initialized = true;
+        }
+    }
+
+    public void SetBasePosition(Vector2 anchoredPos)
+    {
+        if (rect == null) rect = GetComponent<RectTransform>();
+        startPosition = anchoredPos;
+        initialized = true;
+        if (rect != null) rect.anchoredPosition = anchoredPos;
     }
 
     private void Update()

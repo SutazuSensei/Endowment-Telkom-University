@@ -7,6 +7,7 @@ using System.Collections.Generic;
 [System.Serializable]
 public class PlayerSaveData
 {
+    public string donorId;
     public int points;
     public string tier;
     public string colorVariant;

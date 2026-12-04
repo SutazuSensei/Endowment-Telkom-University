@@ -129,7 +129,11 @@ namespace Endowment.Gameplay
         {
             if (!Application.isPlaying && !previewInEditMode) return;
 
+#if UNITY_EDITOR
             float time = (Application.isPlaying ? Time.time : (float)UnityEditor.EditorApplication.timeSinceStartup);
+#else
+            float time = Time.time;
+#endif
             AnimateParts(time);
         }
 

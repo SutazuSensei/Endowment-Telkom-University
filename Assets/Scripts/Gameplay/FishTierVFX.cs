@@ -432,15 +432,29 @@ namespace Endowment.Gameplay
 
         private static void EnsureSharedResources()
         {
+            FishVisualConfig cfg = FishVisualConfig.Instance;
+
+            if (cachedSparkleMat == null)
+                cachedSparkleMat = (cfg != null && cfg.vfxSparkleMaterial != null) ? cfg.vfxSparkleMaterial : Resources.Load<Material>("VFX/MAT_FishVFX_Sparkle");
+            if (cachedBubbleMat == null)
+                cachedBubbleMat = (cfg != null && cfg.vfxBubbleMaterial != null) ? cfg.vfxBubbleMaterial : Resources.Load<Material>("VFX/MAT_FishVFX_Bubble");
+            if (cachedTrailMat == null)
+                cachedTrailMat = (cfg != null && cfg.vfxTrailMaterial != null) ? cfg.vfxTrailMaterial : Resources.Load<Material>("VFX/MAT_FishVFX_Trail");
+            if (cachedAuraMat == null)
+                cachedAuraMat = (cfg != null && cfg.vfxAuraMaterial != null) ? cfg.vfxAuraMaterial : Resources.Load<Material>("VFX/MAT_FishVFX_Aura");
+
+            if (cachedSparkleMat != null && cachedBubbleMat != null && cachedTrailMat != null && cachedAuraMat != null)
+            {
+                return;
+            }
+
             if (cachedSparkleTex == null) cachedSparkleTex = CreateSparkleTexture(64);
             if (cachedBubbleTex == null) cachedBubbleTex = CreateBubbleTexture(64);
             if (cachedGlowTex == null) cachedGlowTex = CreateSoftGlowTexture(64);
 
-            Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (particleShader == null) particleShader = Shader.Find("Particles/Standard Unlit");
-
-            Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (unlitShader == null) unlitShader = particleShader;
+            Shader fallbackSprite = Shader.Find("Sprites/Default");
+            Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit") ?? fallbackSprite;
+            Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit") ?? fallbackSprite ?? particleShader;
 
             if (cachedSparkleMat == null && particleShader != null)
             {

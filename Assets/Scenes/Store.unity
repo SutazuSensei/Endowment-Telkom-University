@@ -1410,6 +1410,7 @@ GameObject:
   - component: {fileID: 758340974}
   - component: {fileID: 758340973}
   - component: {fileID: 758340972}
+  - component: {fileID: 758340976}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -1507,6 +1508,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &758340976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 758340971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 379b1edcbf658c440a92780928ca44b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Endowment.UI.ResponsiveCanvasController
+  sceneProfile: 0
+  portraitReferenceResolution: {x: 1080, y: 1920}
+  portraitAspectThreshold: 0.98
 --- !u!1 &834925386
 GameObject:
   m_ObjectHideFlags: 0

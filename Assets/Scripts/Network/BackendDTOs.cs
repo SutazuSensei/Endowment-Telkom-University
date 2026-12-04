@@ -91,6 +91,12 @@ namespace Endowment.Network
     }
 
     [Serializable]
+    public class NikLoginRequestDTO
+    {
+        public string nik;
+    }
+
+    [Serializable]
     public class LoginRequestDTO
     {
         public string identifier;
@@ -99,10 +105,20 @@ namespace Endowment.Network
     [Serializable]
     public class DonorProfileDTO
     {
+        // Live /api/v1/auth/nik fields
+        public string nik;
+        public string name;
+        public string tierCode;
+        public long totalDonation;
+
+        // Legacy /api/v1/auth/login fields (fallback compatibility)
         public string id;
         public string externalId;
         public string displayName;
         public string email;
+
+        public string EffectiveId => !string.IsNullOrEmpty(nik) ? nik : externalId;
+        public string EffectiveName => !string.IsNullOrEmpty(name) ? name : displayName;
     }
 
     [Serializable]
@@ -121,6 +137,44 @@ namespace Endowment.Network
         public string schemaVersion;
         public string requestId;
         public LoginDataDTO data;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Inventory
+    // ─────────────────────────────────────────────────────────────────────────
+
+    [Serializable]
+    public class InventoryDataDTO
+    {
+        public int points;
+        public List<string> ownedAccessories;
+    }
+
+    [Serializable]
+    public class InventoryEnvelopeDTO
+    {
+        public string schemaVersion;
+        public string requestId;
+        public InventoryDataDTO data;
+    }
+
+    [Serializable]
+    public class InventoryPatchPointsDeltaRequestDTO
+    {
+        public int pointsDelta;
+    }
+
+    [Serializable]
+    public class InventoryPatchPointsRequestDTO
+    {
+        public int points;
+    }
+
+    [Serializable]
+    public class InventoryPurchaseRequestDTO
+    {
+        public string accessoryCode;
+        public int cost;
     }
 
     // ─────────────────────────────────────────────────────────────────────────
