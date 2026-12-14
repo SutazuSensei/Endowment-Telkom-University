@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53265a49dca593518958ebaaa3f640fb, type: 3}
+  m_Name: AuraCatalogConfig
+  m_EditorClassIdentifier: Assembly-CSharp::AuraCatalogConfig
+  items:
+  - auraId: aura_acid
+    displayName: Acid Aura
+    price: 340
+    prefab: {fileID: 8877596331768416466, guid: 23590b8e848e5a644ae05d8b9e003483, type: 3}
+    accentColor: {r: 0.45, g: 0.95, b: 0.2, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_blood
+    displayName: Blood Aura
+    price: 480
+    prefab: {fileID: 1639086506678902, guid: 631d19474f303c2438dd37274b631d4c, type: 3}
+    accentColor: {r: 0.88, g: 0.15, b: 0.22, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_darkness
+    displayName: Darkness Aura
+    price: 650
+    prefab: {fileID: 1084983192572740, guid: 075e5130831f9304f8e5e0e2ccd2dc27, type: 3}
+    accentColor: {r: 0.42, g: 0.18, b: 0.68, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_fire
+    displayName: Fire Aura
+    price: 590
+    prefab: {fileID: 1679348057962266, guid: feb4d09285788714e8498144ecedc2a4, type: 3}
+    accentColor: {r: 1.0, g: 0.42, b: 0.12, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_freeze
+    displayName: Freeze Aura
+    price: 520
+    prefab: {fileID: 1594160248338174, guid: 23981215f5bbd55418039f95730dde55, type: 3}
+    accentColor: {r: 0.35, g: 0.85, b: 1.0, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_gold
+    displayName: Gold Aura
+    price: 850
+    prefab: {fileID: 1343423572576872, guid: 85d6ef735eaa04e41ac9800900084d28, type: 3}
+    accentColor: {r: 1.0, g: 0.82, b: 0.22, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_healing
+    displayName: Healing Aura
+    price: 420
+    prefab: {fileID: 1247282762272248, guid: 9ab168a77239b3d43be281129b95e8b8, type: 3}
+    accentColor: {r: 0.25, g: 0.95, b: 0.55, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_lightning
+    displayName: Lightning Aura
+    price: 740
+    prefab: {fileID: 1617602193996184, guid: 6c1daadccabdce24f8f6366b9108da66, type: 3}
+    accentColor: {r: 0.35, g: 0.68, b: 1.0, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_meteor
+    displayName: Meteor Aura
+    price: 790
+    prefab: {fileID: 1158698889827864, guid: 0c7d51ff0c7fc274c9e0949cd39dcb00, type: 3}
+    accentColor: {r: 0.95, g: 0.35, b: 0.15, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_shine
+    displayName: Shine Aura
+    price: 460
+    prefab: {fileID: 1779864262545202, guid: 5a4ebcda24379dd4dba784b9693ce23f, type: 3}
+    accentColor: {r: 1.0, g: 0.95, b: 0.6, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_sleep
+    displayName: Sleep Aura
+    price: 290
+    prefab: {fileID: 1206734798321186, guid: b7403227e6478d94e8689f9ab988a606, type: 3}
+    accentColor: {r: 0.62, g: 0.52, b: 0.98, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_smoke
+    displayName: Smoke Aura
+    price: 310
+    prefab: {fileID: 1216554707568710, guid: 750731fd8d316314f8378f5829ce4199, type: 3}
+    accentColor: {r: 0.62, g: 0.66, b: 0.72, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_soap
+    displayName: Soap Aura
+    price: 360
+    prefab: {fileID: 1406143971812408, guid: 1d57f5c0d47e49941a57b3e4bade4ba4, type: 3}
+    accentColor: {r: 0.68, g: 0.9, b: 1.0, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_water
+    displayName: Water Aura
+    price: 490
+    prefab: {fileID: 1543999481104292, guid: c2466984ed7a2e147a104cacc1deb111, type: 3}
+    accentColor: {r: 0.18, g: 0.68, b: 0.98, a: 1.0}
+    fishRelativeScale: 0.52
+  - auraId: aura_white
+    displayName: White Aura
+    price: 550
+    prefab: {fileID: 1161526018737128, guid: 7e5c9391871e33f40aec13b67cf0db13, type: 3}
+    accentColor: {r: 0.92, g: 0.95, b: 1.0, a: 1.0}
+    fishRelativeScale: 0.52
