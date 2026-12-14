@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e78c73812c3f5e8e19bb018abb4421f4, type: 3}
+  m_Name: CompanionCatalogConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CompanionCatalogConfig
+  items:
+  - companionId: comp_mandarin_fish
+    displayName: Mandarin Fish
+    price: 240
+    prefab: {fileID: 8287411661090935490, guid: 8e42ca8f50df54e22a591edd8837d8d6, type: 3}
+    behaviorType: 0
+    targetWorldSize: 0.28
+    modelYawOffsetDeg: 90
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_moorish_idol
+    displayName: Moorish Idol
+    price: 290
+    prefab: {fileID: 4870514368078742627, guid: 9bd3209e0f90d4100934fd818f6f5c75, type: 3}
+    behaviorType: 0
+    targetWorldSize: 0.35
+    modelYawOffsetDeg: 90
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_jellyfish
+    displayName: Jellyfish
+    price: 260
+    prefab: {fileID: 1123885081218161895, guid: 16d66e9d6adcb4838b346b04d9f98efb, type: 3}
+    behaviorType: 1
+    targetWorldSize: 0.34
+    modelYawOffsetDeg: 0
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_octopus
+    displayName: Octopus
+    price: 450
+    prefab: {fileID: 3565805257881488856, guid: 47654bdfc2cf44620991d4120173602e, type: 3}
+    behaviorType: 1
+    targetWorldSize: 0.45
+    modelYawOffsetDeg: 180
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_mahi_mahi
+    displayName: Mahi-Mahi
+    price: 520
+    prefab: {fileID: 313646802185221566, guid: 63f06f3c629924521980fac746f65d07, type: 3}
+    behaviorType: 0
+    targetWorldSize: 1.12
+    modelYawOffsetDeg: 90
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_barracuda
+    displayName: Barracuda
+    price: 580
+    prefab: {fileID: 1796528746318011534, guid: 2e8aaf834dcb746bca6ec8ead60066d3, type: 3}
+    behaviorType: 0
+    targetWorldSize: 1.32
+    modelYawOffsetDeg: 90
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_leopard_shark
+    displayName: Leopard Shark
+    price: 680
+    prefab: {fileID: 2517336737690744424, guid: 9f3d8491dc2c6400caef684005c55780, type: 3}
+    behaviorType: 0
+    targetWorldSize: 1.23
+    modelYawOffsetDeg: 0
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_hammerhead_shark
+    displayName: Hammerhead Shark
+    price: 790
+    prefab: {fileID: 8882653769532303259, guid: 8529c06337beb40e6b25bd042325d682, type: 3}
+    behaviorType: 0
+    targetWorldSize: 1.76
+    modelYawOffsetDeg: 0
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_great_white_shark
+    displayName: Great White Shark
+    price: 920
+    prefab: {fileID: 2449917443298561847, guid: 741dd0263e6e14bf0bf2132ff441de0e, type: 3}
+    behaviorType: 0
+    targetWorldSize: 2.82
+    modelYawOffsetDeg: 0
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_bluetangs_school
+    displayName: Blue Tangs Schooling
+    price: 640
+    prefab: {fileID: 2686235869864133521, guid: df0363d25f9184092b5b2c357d6029e8, type: 3}
+    behaviorType: 2
+    targetWorldSize: 2.15
+    modelYawOffsetDeg: 0
+    schoolingAnimationClip: {fileID: -8928351471818444634, guid: 1aca68a87c3a0834a8dcbd13fafb866a, type: 3}
+  - companionId: comp_yellowtangs_school
+    displayName: Yellow Tangs Schooling
+    price: 610
+    prefab: {fileID: 1618720327681650226, guid: 71b156c1af602430892dfaf10a860f41, type: 3}
+    behaviorType: 2
+    targetWorldSize: 2.00
+    modelYawOffsetDeg: 0
+    schoolingAnimationClip: {fileID: -8928351471818444634, guid: 1aca68a87c3a0834a8dcbd13fafb866a, type: 3}
+  - companionId: comp_ps_bluetang
+    displayName: Blue Tang Swarm
+    price: 540
+    prefab: {fileID: 8470037034282908105, guid: 6b4cd87c16e49461bb964d4ebd8a04e7, type: 3}
+    behaviorType: 3
+    targetWorldSize: 0.36
+    modelYawOffsetDeg: 0
+    schoolingAnimationClip: {fileID: 0}
+  - companionId: comp_ps_medaka
+    displayName: Medaka Swarm
+    price: 390
+    prefab: {fileID: 4538216277515469255, guid: a6efa962175b741ce8b2602530998501, type: 3}
+    behaviorType: 3
+    targetWorldSize: 0.28
+    modelYawOffsetDeg: 0
+    schoolingAnimationClip: {fileID: 0}

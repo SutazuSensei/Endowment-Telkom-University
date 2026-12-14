@@ -75,7 +75,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -287,7 +287,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -424,7 +424,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4281479730
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -499,6 +499,8 @@ GameObject:
   - component: {fileID: 6931834816257288863}
   - component: {fileID: 8632898323362036081}
   - component: {fileID: 40857659427659289}
+  - component: {fileID: 6737572173480531799}
+  - component: {fileID: -6789449142925169103}
   m_Layer: 5
   m_Name: BtnBuy
   m_TagString: Untagged
@@ -554,8 +556,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -620,6 +622,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15a439ba0b8776d40abe354ed1e94e4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+--- !u!114 &6737572173480531799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6737572173480531780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a878ceaf4c7303489baafcaf71ba694, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Endowment.UI.LiquidGlassUI
+  glassShader: {fileID: 4800000, guid: 59233121f58767749b53e0697fa12d8d, type: 3}
+  preset: 1
+  blurAmount: 0.5
+  refraction: 0.69
+  chromAberration: 0.05
+  edgeHighlight: 0.05
+  specular: 0
+  fresnel: 1
+  distortion: 0
+  cornerRadius: 13
+  zRadius: 13
+  opacity: 1
+  saturation: 0
+  brightness: 0
+  shadowOpacity: 0.22
+  shadowSpread: 8
+  bevelMode: 0
+  autoPillRadius: 0
+  shadowOffsetY: 1
+  shadowPad: 14
+  tintStrength: 0
+  tintColor: {r: 1, g: 1, b: 1, a: 1}
+  floating: 0
+  buttonInteraction: 1
+--- !u!114 &-6789449142925169103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6737572173480531780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  padding: 22.6
 --- !u!1 &7743484138125212800
 GameObject:
   m_ObjectHideFlags: 0
@@ -632,6 +683,8 @@ GameObject:
   - component: {fileID: 9175264998958236337}
   - component: {fileID: 4988263593911691255}
   - component: {fileID: 2209967921549739507}
+  - component: {fileID: 7743484138125212899}
+  - component: {fileID: 5016052495224957200}
   m_Layer: 5
   m_Name: ItemCard
   m_TagString: Untagged
@@ -690,7 +743,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 26b97c5fa2cffcb4f80e105ca327c082, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -718,3 +771,52 @@ MonoBehaviour:
   buyButton: {fileID: 8632898323362036081}
   buyButtonText: {fileID: 2939383111621473196}
   accessoryId: 
+--- !u!114 &7743484138125212899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7743484138125212800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a878ceaf4c7303489baafcaf71ba694, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Endowment.UI.LiquidGlassUI
+  glassShader: {fileID: 4800000, guid: 59233121f58767749b53e0697fa12d8d, type: 3}
+  preset: 1
+  blurAmount: 0.5
+  refraction: 0.69
+  chromAberration: 0.05
+  edgeHighlight: 0.05
+  specular: 0
+  fresnel: 1
+  distortion: 0
+  cornerRadius: 22
+  zRadius: 22
+  opacity: 1
+  saturation: 0
+  brightness: 0
+  shadowOpacity: 0.22
+  shadowSpread: 8
+  bevelMode: 0
+  autoPillRadius: 0
+  shadowOffsetY: 1
+  shadowPad: 14
+  tintStrength: 0
+  tintColor: {r: 1, g: 1, b: 1, a: 1}
+  floating: 0
+  buttonInteraction: 0
+--- !u!114 &5016052495224957200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7743484138125212800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  padding: 22.6

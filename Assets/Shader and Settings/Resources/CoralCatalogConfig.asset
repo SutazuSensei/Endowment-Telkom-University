@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0a1ca7a106c4f289d1234567890abcd, type: 3}
+  m_Name: CoralCatalogConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CoralCatalogConfig
+  items:
+  - coralId: coral_coral1_1
+    displayName: Coral 1 1
+    price: 260
+    prefab: {fileID: 5915894882103534459, guid: a47f89c1ef07891459bfb527ffe2c409, type: 3}
+  - coralId: coral_coral1_2
+    displayName: Coral 1 2
+    price: 540
+    prefab: {fileID: 3857548107953181442, guid: 8090f4b2bde4e5e428f07e80c015c822, type: 3}
+  - coralId: coral_coral2_1
+    displayName: Coral 2 1
+    price: 580
+    prefab: {fileID: 7036895276872701608, guid: 156a2d321e521b44487252fe50d45d29, type: 3}
+  - coralId: coral_coral3_1
+    displayName: Coral 3 1
+    price: 240
+    prefab: {fileID: 1638528353578258198, guid: fd1724e11a71aa642973057039888b43, type: 3}
+  - coralId: coral_coral3_2
+    displayName: Coral 3 2
+    price: 190
+    prefab: {fileID: 1167595982747648003, guid: 07cd3c21f003f864592d0f210de7ebdc, type: 3}
+  - coralId: coral_coral4_1
+    displayName: Coral 4 1
+    price: 450
+    prefab: {fileID: 3300160257308954682, guid: 1991143a6abf94044989cbf9d9b97103, type: 3}
+  - coralId: coral_coral4_2
+    displayName: Coral 4 2
+    price: 360
+    prefab: {fileID: 6877770917937517383, guid: 9168e3ccf28678f4ab89da4669fcc1b3, type: 3}
+  - coralId: coral_coral5_1
+    displayName: Coral 5 1
+    price: 250
+    prefab: {fileID: 2842565696442270991, guid: 4fa906e8204496545b7fc23db2356430, type: 3}
+  - coralId: coral_coral5_2
+    displayName: Coral 5 2
+    price: 530
+    prefab: {fileID: 132872881597104947, guid: 75e885e1cdb132c40b6436ce8654e7ac, type: 3}
+  - coralId: coral_coral6_1
+    displayName: Coral 6 1
+    price: 850
+    prefab: {fileID: 2964803879186027369, guid: 3056d2ba5a9711b4792a7c806c858e86, type: 3}
+  - coralId: coral_coral7_1
+    displayName: Coral 7 1
+    price: 220
+    prefab: {fileID: 3900145927646227255, guid: d07fe4a0472fc254ebd0921d39376d06, type: 3}
+  - coralId: coral_coral7_2
+    displayName: Coral 7 2
+    price: 850
+    prefab: {fileID: 1064494929842402991, guid: b7fd052b2e34bd548be43bf37766eae5, type: 3}
+  - coralId: coral_coral9_1
+    displayName: Coral 9 1
+    price: 180
+    prefab: {fileID: 4415874773303985918, guid: 7901243edb806b043835943cbdad162b, type: 3}
+  - coralId: coral_coral9_2
+    displayName: Coral 9 2
+    price: 300
+    prefab: {fileID: 3324711264835415664, guid: 93ab321dcfb767f48a35ab9f321f345a, type: 3}
+  - coralId: coral_coral9_3
+    displayName: Coral 9 3
+    price: 290
+    prefab: {fileID: 7931151025542652879, guid: 3272db774a7bb9044a91fe65cd76249c, type: 3}
+  - coralId: coral_coral_13_1
+    displayName: Coral 13 1
+    price: 930
+    prefab: {fileID: 8675027275089043159, guid: 46f216a6516bc8c4292395738bc6880b, type: 3}
+  - coralId: coral_coral_13_2
+    displayName: Coral 13 2
+    price: 930
+    prefab: {fileID: 4225016511060804186, guid: 41b23c5bee6b6f448ab2a6a435800e92, type: 3}
+  - coralId: coral_coral_13_3
+    displayName: Coral 13 3
+    price: 880
+    prefab: {fileID: 6783532017135177109, guid: 1bd62b7c80a89f74c9079f8237696b71, type: 3}
+  - coralId: coral_coral_14_1
+    displayName: Coral 14 1
+    price: 190
+    prefab: {fileID: 3606626066259234038, guid: 04d0d7afac417d14197126b3a32d000d, type: 3}
+  - coralId: coral_coral_14_2
+    displayName: Coral 14 2
+    price: 810
+    prefab: {fileID: 3573197546888189836, guid: 26558c52297a4a742aaed71501b0a7e9, type: 3}
+  - coralId: coral_coral_14_3
+    displayName: Coral 14 3
+    price: 670
+    prefab: {fileID: 4598827882775780152, guid: c504ff9371e498c4ca57124f3ac41114, type: 3}
+  - coralId: coral_coral_14_4
+    displayName: Coral 14 4
+    price: 380
+    prefab: {fileID: 1612985697083950127, guid: 6fb015a86ada2d84197960911266f692, type: 3}
+  - coralId: coral_coral_15_1
+    displayName: Coral 15 1
+    price: 230
+    prefab: {fileID: 9057421531147743966, guid: e81e46a226139fb4cbbd3292d7dafad3, type: 3}
+  - coralId: coral_coral_15_2
+    displayName: Coral 15 2
+    price: 360
+    prefab: {fileID: 5747480000768999007, guid: 69e8310b13ee2724a85ba811563c80d2, type: 3}
+  - coralId: coral_coral_15_3
+    displayName: Coral 15 3
+    price: 280
+    prefab: {fileID: 7246762471355741229, guid: ef71d447effd3654fb2855bdbb86879c, type: 3}
+  - coralId: coral_coral_16_1
+    displayName: Coral 16 1
+    price: 380
+    prefab: {fileID: 5197949773927685746, guid: 65d382e459b951c48883f6cbd994aa8b, type: 3}
+  - coralId: coral_coral_16_2
+    displayName: Coral 16 2
+    price: 180
+    prefab: {fileID: 2466533177652112112, guid: c0d354498cec6594fb0fb94d1384608e, type: 3}
+  - coralId: coral_coral_3_1
+    displayName: Coral 3 1
+    price: 810
+    prefab: {fileID: 746183661815578795, guid: a3a97c097b58a7648bcecd69e78274cc, type: 3}
+  - coralId: coral_coral_3_2
+    displayName: Coral 3 2
+    price: 950
+    prefab: {fileID: 5487162458062761580, guid: b9592af05750f8c4ab1c9717cbde819a, type: 3}
+  - coralId: coral_seaweed
+    displayName: Seaweed
+    price: 220
+    prefab: {fileID: 7352842242585880804, guid: 947d19bf12b6dbd4981f33a8f80dfcb4, type: 3}
+  - coralId: coral_seaweed_g
+    displayName: Seaweed Green
+    price: 420
+    prefab: {fileID: 7306505533616600277, guid: e88e006413330e24090727f1c40aa062, type: 3}
+  - coralId: env_sea_urchin
+    displayName: Sea Urchin
+    price: 380
+    prefab: {fileID: 3606247855076688191, guid: b755177b0222143a28d65281a7ecac75, type: 3}
+    scaleMultiplier: 3.2
+  - coralId: env_starfish_1
+    displayName: Starfish 1
+    price: 320
+    prefab: {fileID: 728825558303233606, guid: 4a3e5f996ff0d41189d96185544a4df1, type: 3}
+    scaleMultiplier: 1.9
+  - coralId: env_starfish_2
+    displayName: Starfish 2
+    price: 350
+    prefab: {fileID: 2208012714986735178, guid: 19336f08c1cc44100b9f73080df6a4a8, type: 3}
+    scaleMultiplier: 2.5
+  - coralId: env_oyster
+    displayName: Oyster
+    price: 420
+    prefab: {fileID: 7217301889905145287, guid: 71cee763273f5457c925ffa5ffda164f, type: 3}
+    scaleMultiplier: 1.6
