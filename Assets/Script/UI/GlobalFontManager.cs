@@ -18,8 +18,6 @@ public class GlobalFontManager : MonoBehaviour
     private static TMP_FontAsset indieTmpFont;
     private static bool fontAssetsInitialized = false;
 
-    private float nextSweepTime = 0f;
-
     public static Font IndieTrueTypeFont
     {
         get
@@ -83,14 +81,8 @@ public class GlobalFontManager : MonoBehaviour
         ApplyGlobalFontsNow();
     }
 
-    private void Update()
-    {
-        if (Time.unscaledTime >= nextSweepTime)
-        {
-            nextSweepTime = Time.unscaledTime + 0.25f;
-            ApplyGlobalFontsNow();
-        }
-    }
+    // Periodic 0.25s Update() scene-wide FindObjectsByType sweep removed for WebGL CPU performance.
+    // ApplyGlobalFontsNow() runs on OnEnable, sceneLoaded, and sceneUnloaded, and can be called explicitly after dynamic UI creation.
 
     public static void EnsureFontAssets()
     {

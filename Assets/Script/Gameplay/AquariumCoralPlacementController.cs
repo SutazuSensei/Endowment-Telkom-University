@@ -396,22 +396,46 @@ public class AquariumCoralPlacementController : MonoBehaviour
         List<PlacedCoralSaveData> savedList = PlayerDataRepository.GetPlacedCorals();
         if (savedList == null) return;
 
-        float minAllowedWorldScale = baseSceneCoralScale * MIN_SIZE_MULTIPLIER;
-
         foreach (var entry in savedList)
         {
             if (entry == null || string.IsNullOrEmpty(entry.coralId)) continue;
             CoralCatalogItem item = catalog.FindById(entry.coralId);
             if (item == null || item.prefab == null) continue;
 
-            Vector3 resolvedScale = entry.scale.sqrMagnitude > 0.00001f
-                ? entry.scale
-                : Vector3.one * baseSceneCoralScale;
+            Vector3 unitBaseScale = GetUnitBaseScaleForItem(entry.coralId);
+            float unitX = Mathf.Max(0.00001f, Mathf.Abs(unitBaseScale.x));
+            float minAllowedItemScale = unitX * MIN_SIZE_MULTIPLIER;
+            float maxAllowedItemScale = unitX * MAX_SIZE_MULTIPLIER;
 
-            // Automatically upgrade legacy miniature corals (< 0.35x of new 5x base scale) by 5x
-            if (resolvedScale.x > 0.001f && resolvedScale.x < minAllowedWorldScale * 0.85f)
+            Vector3 resolvedScale = entry.scale.sqrMagnitude > 0.00000001f
+                ? entry.scale
+                : unitBaseScale;
+
+            bool isEnvCreature = entry.coralId.StartsWith("env_", StringComparison.OrdinalIgnoreCase);
+            bool scaleRepaired = false;
+
+            // Repair items (e.g. Starfish, Sea Urchin, Oyster) whose native prefab localScale < 1
+            // previously triggered the raw baseSceneCoralScale 5x upgrade loop across Play sessions.
+            while (Mathf.Abs(resolvedScale.x) > maxAllowedItemScale * 1.05f)
             {
+                resolvedScale /= CORAL_BASE_SIZE_BOOST;
+                scaleRepaired = true;
+            }
+
+            if (scaleRepaired && (Mathf.Abs(resolvedScale.x) < minAllowedItemScale * 0.95f || Mathf.Abs(resolvedScale.x) > maxAllowedItemScale * 1.05f))
+            {
+                float clampedMult = Mathf.Clamp(Mathf.Abs(resolvedScale.x) / unitX, MIN_SIZE_MULTIPLIER, MAX_SIZE_MULTIPLIER);
+                resolvedScale = unitBaseScale * clampedMult;
+            }
+            else if (!isEnvCreature && Mathf.Abs(resolvedScale.x) > 0.00001f && Mathf.Abs(resolvedScale.x) < minAllowedItemScale * 0.85f)
+            {
+                // Automatically upgrade legacy miniature corals (< 0.35x of item's 5x unitBaseScale) once
                 resolvedScale *= CORAL_BASE_SIZE_BOOST;
+                scaleRepaired = true;
+            }
+
+            if (scaleRepaired)
+            {
                 entry.scale = resolvedScale;
                 PlayerDataRepository.UpsertPlacedCoral(entry);
             }

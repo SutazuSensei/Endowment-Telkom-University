@@ -1,7 +1,7 @@
 fileFormatVersion: 2
 guid: 4a0f0182561c7824ea97bd466c74fe2f
 ModelImporter:
-  serializedVersion: 24000
+  serializedVersion: 22200
   internalIDToNameTable: []
   externalObjects:
   - first:
@@ -14,7 +14,6 @@ ModelImporter:
     materialName: 0
     materialSearch: 1
     materialLocation: 1
-    searchTexturesGlobally: 0
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
@@ -40,7 +39,7 @@ ModelImporter:
   meshes:
     lODScreenPercentages: []
     globalScale: 0.1
-    meshCompression: 0
+    meshCompression: 2
     addColliders: 0
     useSRGBMaterialColor: 1
     sortHierarchyByName: 1

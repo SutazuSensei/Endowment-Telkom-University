@@ -6,60 +6,6 @@ using UnityEngine.UI;
 namespace Endowment.UI
 {
     /// <summary>
-    /// Expands the UI Image quad vertices outward by padding so analytical SDF drop shadows
-    /// render outside the RectTransform bounds without modifying RectTransform.sizeDelta.
-    /// </summary>
-    [ExecuteAlways]
-    [DisallowMultipleComponent]
-    public class LiquidGlassPaddingMesh : BaseMeshEffect
-    {
-        [SerializeField] private float padding = 26f;
-
-        public float Padding
-        {
-            get => padding;
-            set
-            {
-                if (!Mathf.Approximately(padding, value))
-                {
-                    padding = Mathf.Max(0f, value);
-                    if (graphic != null) graphic.SetVerticesDirty();
-                }
-            }
-        }
-
-        public override void ModifyMesh(VertexHelper vh)
-        {
-            if (!IsActive() || vh == null || vh.currentVertCount < 4 || padding <= 0.01f) return;
-
-            var verts = new List<UIVertex>(vh.currentVertCount);
-            vh.GetUIVertexStream(verts);
-
-            Vector3 center = Vector3.zero;
-            for (int i = 0; i < verts.Count; i++)
-            {
-                center += verts[i].position;
-            }
-            center /= verts.Count;
-
-            for (int i = 0; i < verts.Count; i++)
-            {
-                UIVertex v = verts[i];
-                bool isRight = v.position.x >= center.x;
-                bool isTop = v.position.y >= center.y;
-
-                v.position.x += isRight ? padding : -padding;
-                v.position.y += isTop ? padding : -padding;
-                v.uv0 = new Vector4(isRight ? 1f : 0f, isTop ? 1f : 0f, 0f, 0f);
-                verts[i] = v;
-            }
-
-            vh.Clear();
-            vh.AddUIVertexTriangleStream(verts);
-        }
-    }
-
-    /// <summary>
     /// Unity UI port of ybouane/liquidglass with the 3 site presets (Regular Glass, Frosted Glass, Dark Glass),
     /// Playground Default (0.25 blur), Dome Magnifier, Custom tuning, and interactive button/drag response.
     /// </summary>
@@ -228,6 +174,9 @@ namespace Endowment.UI
         private Vector2 lastSyncedSize;
         private float lastSyncedDpr = -1f;
 
+        private static readonly HashSet<int> activeInstanceIds = new HashSet<int>();
+        public static int ActiveCount => activeInstanceIds.Count;
+
         private void Awake()
         {
             EnsureSetup();
@@ -241,8 +190,14 @@ namespace Endowment.UI
 
         private void OnEnable()
         {
+            if (Application.isPlaying) activeInstanceIds.Add(GetInstanceID());
             EnsureSetup();
             SyncMaterialProperties();
+        }
+
+        private void OnDisable()
+        {
+            activeInstanceIds.Remove(GetInstanceID());
         }
 
         private void OnValidate()
@@ -259,6 +214,7 @@ namespace Endowment.UI
 
         private void OnDestroy()
         {
+            activeInstanceIds.Remove(GetInstanceID());
             if (runtimeMaterial != null)
             {
                 if (Application.isPlaying) Destroy(runtimeMaterial);
