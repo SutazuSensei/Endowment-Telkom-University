@@ -980,6 +980,8 @@ public class StoreUIController : MonoBehaviour
         {
             BuildCompanionGrid();
         }
+
+        GlobalFontManager.ApplyGlobalFontsNow();
     }
 
     private static string NormalizeCategoryId(string raw)

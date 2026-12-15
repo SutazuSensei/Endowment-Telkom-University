@@ -795,6 +795,7 @@ public class CompanionRiggedSchoolController : MonoBehaviour
     private float approxRadius;
     private GameObject animDriverObj;
     private GameObject schoolModelObj;
+    private Renderer[] cachedRenderers;
     private Camera mainCam;
 
     private PlayableGraph playableGraph;
@@ -826,6 +827,7 @@ public class CompanionRiggedSchoolController : MonoBehaviour
 
         animDriverObj = animDriver;
         schoolModelObj = schoolModel;
+        cachedRenderers = schoolModelObj != null ? schoolModelObj.GetComponentsInChildren<Renderer>(false) : null;
         phase = seedIndex * 1.9f + UnityEngine.Random.Range(0f, 6f);
 
         cruisePos = new Vector3(center.x, center.y + 0.06f, Mathf.Clamp(center.z, -0.05f, 0.35f));
@@ -876,7 +878,7 @@ public class CompanionRiggedSchoolController : MonoBehaviour
             cruisePos.z = Mathf.Clamp(cruisePos.z, volumeCenter.z - 1.1f, volumeCenter.z + 2.0f);
         }
 
-        if (AquariumCompanionManager.TryComputeCombinedBounds(schoolModelObj, out Bounds liveBounds))
+        if (TryGetCachedBounds(out Bounds liveBounds))
         {
             Vector3 shift = cruisePos - liveBounds.center;
             transform.position += shift;
@@ -885,6 +887,21 @@ public class CompanionRiggedSchoolController : MonoBehaviour
         {
             transform.position = cruisePos;
         }
+    }
+
+    private bool TryGetCachedBounds(out Bounds combined)
+    {
+        combined = default;
+        if (cachedRenderers == null || cachedRenderers.Length == 0) return false;
+        bool hasAny = false;
+        for (int i = 0; i < cachedRenderers.Length; i++)
+        {
+            Renderer r = cachedRenderers[i];
+            if (r == null || !r.enabled) continue;
+            if (!hasAny) { combined = r.bounds; hasAny = true; }
+            else combined.Encapsulate(r.bounds);
+        }
+        return hasAny;
     }
 
     private void PickNextCruiseTarget(bool initial)

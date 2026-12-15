@@ -79,8 +79,16 @@ namespace Endowment.UI
                 return;
             }
 
-            // Skip overlay cameras, reflection/preview cameras, or UI-only cameras so UI never overwrites the 3D scene backdrop
+            // Skip overlay cameras, reflection/preview cameras, 2D UI cameras, or when no LiquidGlassUI is active in Play mode
             if (renderingData.cameraData.renderType == CameraRenderType.Overlay)
+            {
+                return;
+            }
+            if (cam.orthographic || cam.name.IndexOf("2d", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return;
+            }
+            if (Application.isPlaying && LiquidGlassUI.ActiveCount <= 0)
             {
                 return;
             }
@@ -197,18 +205,18 @@ namespace Endowment.UI
                     cmd.SetGlobalFloat(FlipYId, settings.flipVertical ? 1f : 0f);
                     Blitter.BlitCameraTexture(cmd, camColor, bgHandle, material, 0);
 
-                    // Level 1: 1/2-res light frost (2 H+V iterations, spread = 1.15)
+                    // Level 1: 1/2-res light frost (1 H+V iteration, spread = 1.25)
                     cmd.SetGlobalFloat(FlipYId, 0f);
                     Blitter.BlitCameraTexture(cmd, bgHandle, blur1Handle, material, 0);
-                    RunBlurPassesCompat(cmd, blur1Handle, blurHalfTempHandle, halfW, halfH, 2, 1.15f);
+                    RunBlurPassesCompat(cmd, blur1Handle, blurHalfTempHandle, halfW, halfH, 1, 1.25f);
 
-                    // Level 2: 1/2-res medium frost (+3 progressive H+V iterations, spread = 1.80)
+                    // Level 2: 1/2-res medium frost (+1 progressive H+V iteration, spread = 1.95)
                     Blitter.BlitCameraTexture(cmd, blur1Handle, blur2Handle, material, 0);
-                    RunBlurPassesCompat(cmd, blur2Handle, blurHalfTempHandle, halfW, halfH, 3, 1.80f);
+                    RunBlurPassesCompat(cmd, blur2Handle, blurHalfTempHandle, halfW, halfH, 1, 1.95f);
 
-                    // Level 3: 1/4-res deep frost (+4 progressive H+V iterations, spread = 2.35)
+                    // Level 3: 1/4-res deep frost (+2 progressive H+V iterations, spread = 2.35)
                     Blitter.BlitCameraTexture(cmd, blur2Handle, blur3Handle, material, 0);
-                    RunBlurPassesCompat(cmd, blur3Handle, blurQuarterTempHandle, quarterW, quarterH, 4, 2.35f);
+                    RunBlurPassesCompat(cmd, blur3Handle, blurQuarterTempHandle, quarterW, quarterH, 2, 2.35f);
 
                     cmd.SetGlobalTexture(BgTexId, bgHandle);
                     cmd.SetGlobalTexture(Blur1TexId, blur1Handle);
@@ -288,17 +296,17 @@ namespace Endowment.UI
                 // Level 0: Sharp
                 AddBlitPass(renderGraph, "LiquidGlass_CopyBg", resourcesData.activeColorTexture, bgTex, 0, Vector4.zero, settings.flipVertical ? 1f : 0f);
 
-                // Level 1: 1/2-res light frost (2 passes, spread 1.15)
+                // Level 1: 1/2-res light frost (1 pass, spread 1.25)
                 AddBlitPass(renderGraph, "LiquidGlass_Downsample1", bgTex, blur1Tex, 0, Vector4.zero, 0f);
-                RunBlurPassesRG(renderGraph, blur1Tex, blurHalfTempTex, hw, hh, 2, 1.15f, "L1");
+                RunBlurPassesRG(renderGraph, blur1Tex, blurHalfTempTex, hw, hh, 1, 1.25f, "L1");
 
-                // Level 2: 1/2-res medium frost (+3 passes, spread 1.80)
+                // Level 2: 1/2-res medium frost (+1 pass, spread 1.95)
                 AddBlitPass(renderGraph, "LiquidGlass_CopyL2", blur1Tex, blur2Tex, 0, Vector4.zero, 0f);
-                RunBlurPassesRG(renderGraph, blur2Tex, blurHalfTempTex, hw, hh, 3, 1.80f, "L2");
+                RunBlurPassesRG(renderGraph, blur2Tex, blurHalfTempTex, hw, hh, 1, 1.95f, "L2");
 
-                // Level 3: 1/4-res deep frost (+4 passes, spread 2.35)
+                // Level 3: 1/4-res deep frost (+2 passes, spread 2.35)
                 AddBlitPass(renderGraph, "LiquidGlass_Downsample3", blur2Tex, blur3Tex, 0, Vector4.zero, 0f);
-                RunBlurPassesRG(renderGraph, blur3Tex, blurQuarterTempTex, qw, qh, 4, 2.35f, "L3");
+                RunBlurPassesRG(renderGraph, blur3Tex, blurQuarterTempTex, qw, qh, 2, 2.35f, "L3");
 
                 Shader.SetGlobalTexture(BgTexId, bgHandle);
                 Shader.SetGlobalTexture(Blur1TexId, blur1Handle);
